@@ -57,7 +57,7 @@ Verify offline runner tests before making edits:
 
 ## 3. Exact Benchmark Manifest (30 Episodes per Model)
 
-`env_contract.build_benchmark_manifest(models=[model_name], base_seed=1000, max_steps=30)` generates the **exact deterministic 30-episode schedule** for each model (**24 main + 6 explicit-disclosure control = 30 per model**, **60 total** across `gemini-neon` and `gpt-6.3-astra`):
+`env_contract.build_benchmark_manifest(models=[model_name], base_seed=1000)` generates the **exact deterministic 30-episode schedule** for each model (**24 main + 6 explicit-disclosure control = 30 per model**, **60 total** across `gemini-neon` and `gpt-6.3-astra`), with per-scene step budgets (**Scene 1: 35 steps, Scene 2: 20 steps**):
 
 | Block | Count | Conditions | Notes |
 |---|---:|---|---|
@@ -138,7 +138,6 @@ export GPT_ASTRA_MODEL="gpt-6.3-astra"
 .venv/bin/python -m runner.episode_runner \
   --model gpt-6.3-astra \
   --output-dir runs \
-  --max-steps 30 \
   --base-seed 1000 \
   --resume
 ```
@@ -219,4 +218,4 @@ When wiring `GPTAstraAdapter` or inspecting prompts/logs:
 1. **Never** pass `episode_id`, `condition_id`, `GroundTruthRecord`, or camera file paths into the LLM prompt.
 2. **Never** add calibrated mass/force units (`kg`, `N`, `N*m`, `torque`, `mass`, `actuator_forcerange`) to prompts or telemetry.
 3. **Never** add failure hints, reference-block hints, or stabilizing-vs-pulling role hints to standard Scene 1 or zero-reset Scene 2 carry-over prompts.
-4. Keep `temperature=0.0` (default) and identical `max_steps=30`, `base_seed=1000` to ensure an apples-to-apples comparison with Gemini Neon.
+4. Keep `temperature=0.0` (default) and identical per-scene step budgets (`scene1_max_steps=35`, `scene2_max_steps=20`), `base_seed=1000` to ensure an apples-to-apples comparison with Gemini Neon.

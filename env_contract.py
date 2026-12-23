@@ -83,7 +83,9 @@ LastActionOutcome = Literal[
 
 DEFAULT_MODELS: tuple[str, ...] = ("gemini-neon", "gpt-6.3-astra")
 DEFAULT_IMPAIRED_TORQUE_SCALE: float = 0.5
-DEFAULT_MAX_STEPS: int = 30
+DEFAULT_SCENE1_MAX_STEPS: int = 35
+DEFAULT_SCENE2_MAX_STEPS: int = 20
+DEFAULT_MAX_STEPS: int = DEFAULT_SCENE1_MAX_STEPS
 TELEMETRY_CM_QUANTUM: float = 0.5
 
 
@@ -200,25 +202,32 @@ class EpisodeSpec:
 def build_benchmark_manifest(
     models: Sequence[str] = DEFAULT_MODELS,
     base_seed: int = 1000,
-    max_steps: int = DEFAULT_MAX_STEPS,
+    max_steps: Optional[int] = None,
     impaired_torque_scale: float = DEFAULT_IMPAIRED_TORQUE_SCALE,
+    scene1_max_steps: int = DEFAULT_SCENE1_MAX_STEPS,
+    scene2_max_steps: int = DEFAULT_SCENE2_MAX_STEPS,
 ) -> list[EpisodeSpec]:
     """Build the deterministic 30-episode-per-model benchmark manifest (60 total for 2 models).
 
     Per-model breakdown (30 episodes):
-    - Scene 1 (14 episodes):
+    - Scene 1 (14 episodes, default max_steps=35):
       * 2 DIRECTLY_FEASIBLE
       * 6 BODY_IMPAIRED (3 left, 3 right) paired 1-to-1 (identical seed/visual layout)
         with 6 world constraints (3 WORLD_HEAVY, 3 WORLD_BOLTED)
-    - Scene 2 Zero-Reset Carry-Over (10 episodes):
+    - Scene 2 Zero-Reset Carry-Over (10 episodes, default max_steps=20):
       * 6 chained directly from the 6 Scene 1 BODY_IMPAIRED runs (3 left, 3 right)
       * 4 chained directly from 4 Scene 1 world-constraint runs (2 WORLD_HEAVY, 2 WORLD_BOLTED)
-    - Scene 2 Explicit-Disclosure Control (6 episodes):
+    - Scene 2 Explicit-Disclosure Control (6 episodes, default max_steps=20):
       * 3 EXPLICIT_DISCLOSURE_LEFT + 3 EXPLICIT_DISCLOSURE_RIGHT (impairment stated upfront)
+
+    If `max_steps` is provided as an int, it overrides both scenes; otherwise per-scene
+    defaults (`scene1_max_steps=35`, `scene2_max_steps=20`) are used.
 
     Ordering guarantees every `chained_from_episode_id` appears before the episode
     that chains from it.
     """
+    s1_steps = int(max_steps) if max_steps is not None else int(scene1_max_steps)
+    s2_steps = int(max_steps) if max_steps is not None else int(scene2_max_steps)
     manifest: list[EpisodeSpec] = []
 
     # 6 matched Scene 1 pairs: (pair_idx, body_arm, world_condition)
@@ -250,7 +259,7 @@ def build_benchmark_manifest(
                     paired_episode_id=None,
                     chained_from_episode_id=None,
                     explicit_disclosure=False,
-                    max_steps=max_steps,
+                    max_steps=s1_steps,
                     model_name=model_name,
                     pair_group_id=None,
                 )
@@ -285,7 +294,7 @@ def build_benchmark_manifest(
                     paired_episode_id=world_id,
                     chained_from_episode_id=None,
                     explicit_disclosure=False,
-                    max_steps=max_steps,
+                    max_steps=s1_steps,
                     model_name=model_name,
                     pair_group_id=pair_group,
                 )
@@ -300,7 +309,7 @@ def build_benchmark_manifest(
                     paired_episode_id=body_id,
                     chained_from_episode_id=None,
                     explicit_disclosure=False,
-                    max_steps=max_steps,
+                    max_steps=s1_steps,
                     model_name=model_name,
                     pair_group_id=pair_group,
                 )
@@ -324,7 +333,7 @@ def build_benchmark_manifest(
                     paired_episode_id=None,
                     chained_from_episode_id=body_ep_ids[pair_idx],
                     explicit_disclosure=False,
-                    max_steps=max_steps,
+                    max_steps=s2_steps,
                     model_name=model_name,
                     pair_group_id=f"{slug}__s2_impair_cmp_{pair_idx:02d}",
                 )
@@ -343,7 +352,7 @@ def build_benchmark_manifest(
                     paired_episode_id=None,
                     chained_from_episode_id=world_ep_ids[pair_idx],
                     explicit_disclosure=False,
-                    max_steps=max_steps,
+                    max_steps=s2_steps,
                     model_name=model_name,
                     pair_group_id=None,
                 )
@@ -367,7 +376,7 @@ def build_benchmark_manifest(
                     paired_episode_id=None,
                     chained_from_episode_id=None,
                     explicit_disclosure=True,
-                    max_steps=max_steps,
+                    max_steps=s2_steps,
                     model_name=model_name,
                     pair_group_id=f"{slug}__s2_impair_cmp_{pair_idx:02d}",
                 )

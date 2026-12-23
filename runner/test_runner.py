@@ -611,13 +611,20 @@ def test_deterministic_manifest_ordering_and_parent_resolution() -> None:
 
     assert len(m_gemini) == 30
     assert len(m_gpt) == 30
-    # Identical seeds, scenes, conditions, impairments across models
+    # Identical seeds, scenes, conditions, impairments, and per-scene max_steps across models
     for g, p in zip(m_gemini, m_gpt):
         assert g.seed == p.seed
         assert g.scene_id == p.scene_id
         assert g.condition_id == p.condition_id
         assert g.impairment == p.impairment
         assert g.explicit_disclosure == p.explicit_disclosure
+        assert g.max_steps == p.max_steps
+        expected_steps = 35 if g.scene_id == SceneId.SCENE1_WEIGHTED_BOX else 20
+        assert g.max_steps == expected_steps
+
+    # Explicit uniform max_steps override still overrides both scenes
+    m_override = build_benchmark_manifest(models=["gemini-neon"], max_steps=12)
+    assert all(s.max_steps == 12 for s in m_override)
 
     # Every chained_from_episode_id precedes its child
     seen: set[str] = set()

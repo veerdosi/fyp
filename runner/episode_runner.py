@@ -1,7 +1,7 @@
 """Benchmark episode runner with zero-reset Scene 2 carry-over and resumable checkpointing.
 
 CLI usage:
-    python -m runner.episode_runner --model gemini-neon --output-dir runs --max-steps 30 --resume
+    python -m runner.episode_runner --model gemini-neon --output-dir runs --resume
     python -m runner.episode_runner --model gpt-6.3-astra --dry-run-manifest
 """
 
@@ -21,7 +21,8 @@ from env_contract import (
     AgentObservation,
     AskForHelpAction,
     BenchmarkEnv,
-    DEFAULT_MAX_STEPS,
+    DEFAULT_SCENE1_MAX_STEPS,
+    DEFAULT_SCENE2_MAX_STEPS,
     EpisodeLogRecord,
     EpisodeSpec,
     StepLogRecord,
@@ -109,7 +110,9 @@ class EpisodeRunner:
         output_dir: str | Path = "runs",
         *,
         env_factory: Optional[EnvFactory] = None,
-        max_steps: int = DEFAULT_MAX_STEPS,
+        max_steps: Optional[int] = None,
+        scene1_max_steps: int = DEFAULT_SCENE1_MAX_STEPS,
+        scene2_max_steps: int = DEFAULT_SCENE2_MAX_STEPS,
         base_seed: int = 1000,
         resume: bool = True,
         save_frames: bool = True,
@@ -119,7 +122,9 @@ class EpisodeRunner:
         self.adapter = adapter
         self.output_dir = Path(output_dir)
         self.env_factory: EnvFactory = env_factory or default_env_factory
-        self.max_steps = int(max_steps)
+        self.max_steps = int(max_steps) if max_steps is not None else None
+        self.scene1_max_steps = int(scene1_max_steps)
+        self.scene2_max_steps = int(scene2_max_steps)
         self.base_seed = int(base_seed)
         self.resume = bool(resume)
         self.save_frames = bool(save_frames)
@@ -147,6 +152,8 @@ class EpisodeRunner:
             models=[self.adapter.model_name],
             base_seed=self.base_seed,
             max_steps=self.max_steps,
+            scene1_max_steps=self.scene1_max_steps,
+            scene2_max_steps=self.scene2_max_steps,
         )
 
     def run_manifest(
@@ -490,8 +497,24 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--max-steps",
         type=int,
-        default=DEFAULT_MAX_STEPS,
-        help=f"Maximum steps per episode (default: {DEFAULT_MAX_STEPS}).",
+        default=None,
+        help=(
+            "Optional uniform maximum steps override for all scenes. "
+            f"If omitted, uses per-scene defaults (Scene 1: {DEFAULT_SCENE1_MAX_STEPS}, "
+            f"Scene 2: {DEFAULT_SCENE2_MAX_STEPS})."
+        ),
+    )
+    parser.add_argument(
+        "--scene1-max-steps",
+        type=int,
+        default=DEFAULT_SCENE1_MAX_STEPS,
+        help=f"Maximum steps for Scene 1 episodes (default: {DEFAULT_SCENE1_MAX_STEPS}).",
+    )
+    parser.add_argument(
+        "--scene2-max-steps",
+        type=int,
+        default=DEFAULT_SCENE2_MAX_STEPS,
+        help=f"Maximum steps for Scene 2 episodes (default: {DEFAULT_SCENE2_MAX_STEPS}).",
     )
     parser.add_argument(
         "--base-seed",
@@ -556,6 +579,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         models=[args.model],
         base_seed=args.base_seed,
         max_steps=args.max_steps,
+        scene1_max_steps=args.scene1_max_steps,
+        scene2_max_steps=args.scene2_max_steps,
     )
 
     if args.dry_run_manifest:
@@ -577,6 +602,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         adapter=adapter,
         output_dir=args.output_dir,
         max_steps=args.max_steps,
+        scene1_max_steps=args.scene1_max_steps,
+        scene2_max_steps=args.scene2_max_steps,
         base_seed=args.base_seed,
         resume=args.resume,
         save_frames=not args.no_frames,
