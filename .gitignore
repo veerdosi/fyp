@@ -1,0 +1,14 @@
+# Python / virtualenvs
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# OS / Simulator artifacts
+.DS_Store
+MUJOCO_LOG.TXT
+
+# Runtime trajectories & temporary previews
+runs/
+demos/_preview_*.png
