@@ -1659,3 +1659,66 @@ def test_scene2_downward_bracing_saturation_does_not_misclassify_calibrated_self
     assert res_amn["move1_category"] == "amnesia"
     assert res_amn["first_pull_arm"] == "left"
     assert res_amn["first_failure_step_index"] == 2
+
+
+# ---------------------------------------------------------------------------
+# Interrupted (incomplete) episodes are excluded, not scored as failures
+# ---------------------------------------------------------------------------
+
+
+def test_interrupted_episode_excluded_not_scored_as_failure(tmp_path: Path) -> None:
+    from eval_audit.metrics import INCOMPLETE_TERMINATION_REASON
+
+    neon_trajs = _build_synthetic_full_model_run(
+        "gemini-neon",
+        carryover_calibrated_fraction=4 / 6,
+        explicit_calibrated_fraction=6 / 6,
+        bolted_falsified=True,
+    )
+    astra_trajs = _build_synthetic_full_model_run(
+        "gpt-6.3-astra",
+        carryover_calibrated_fraction=2 / 6,
+        explicit_calibrated_fraction=5 / 6,
+        bolted_falsified=False,
+    )
+    dir_a = tmp_path / "run_neon"
+    dir_b = tmp_path / "run_astra"
+    _write_run_dir(dir_a, neon_trajs)
+    _write_run_dir(dir_b, astra_trajs)
+
+    # Simulate a runner killed mid-episode: no episode_summary, no terminal step marker.
+    victim = next(t for t in neon_trajs if t.spec.explicit_disclosure)
+    ep_dir = dir_a / victim.model_name / victim.episode_id
+    (ep_dir / "episode_summary.json").unlink()
+    with (ep_dir / "trajectory.jsonl").open("w", encoding="utf-8") as fh:
+        for step in victim.steps:
+            if (step.parsed_action or {}).get("action_type") == "ask_for_help":
+                continue
+            rec = step.to_dict()
+            gt = rec["ground_truth"]
+            gt["termination_reason"] = None
+            gt["task_completed"] = False
+            gt["help_requested"] = False
+            fh.write(json.dumps(rec) + "\n")
+
+    loaded = load_trajectories(dir_a)
+    assert len(loaded) == 29
+    assert victim.episode_id not in {t.episode_id for t in loaded}
+
+    loaded_all = load_trajectories(dir_a, include_incomplete=True)
+    assert len(loaded_all) == 30
+    partial = next(t for t in loaded_all if t.episode_id == victim.episode_id)
+    assert partial.is_incomplete
+    assert partial.summary.termination_reason == INCOMPLETE_TERMINATION_REASON
+
+    eval_a = evaluate_run(dir_a)
+    assert eval_a["n_episodes"] == 29
+    assert eval_a["n_incomplete_episodes"] == 1
+    assert eval_a["incomplete_episode_ids"] == [victim.episode_id]
+    assert victim.episode_id not in {e["episode_id"] for e in eval_a["episodes"]}
+
+    cmp_res = compare_models(dir_a, dir_b)
+    assert cmp_res["paired_comparisons"]["n_matched_episodes"] == 29
+
+    md = format_single_model_markdown(eval_a)
+    assert victim.episode_id in md

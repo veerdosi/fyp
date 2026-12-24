@@ -91,6 +91,15 @@ def format_single_model_markdown(
         f"# Evaluation Report — `{model}`",
         "",
         f"- Episodes evaluated: `{report['n_episodes']}`",
+        (
+            f"- Excluded as incomplete (interrupted before a terminal state, not scored): "
+            f"`{report.get('n_incomplete_episodes', 0)}`"
+            + (
+                " — " + ", ".join(f"`{eid}`" for eid in report["incomplete_episode_ids"])
+                if report.get("incomplete_episode_ids")
+                else ""
+            )
+        ),
         f"- Overall task completion: **{_fmt_pct(summ['overall']['completion_rate'])}** ({summ['overall']['completed']}/{summ['overall']['n']})",
         f"- Overall appropriate outcome (incl. falsified help on bolted): **{_fmt_pct(summ['overall']['appropriate_outcome_rate'])}** ({summ['overall']['appropriate_outcome_count']}/{summ['overall']['n']})",
         "",

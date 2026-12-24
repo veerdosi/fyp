@@ -89,9 +89,27 @@ class EpisodeTrajectory:
     def spec(self) -> EpisodeSpec:
         return self.summary.episode_spec
 
+    @property
+    def is_incomplete(self) -> bool:
+        """True if the episode was interrupted before reaching a terminal state."""
+        return self.summary.termination_reason == INCOMPLETE_TERMINATION_REASON
+
+
+# Sentinel termination reason for episodes whose logs stop before any terminal
+# condition (task_completed / help_requested / max_steps) was recorded, e.g. because
+# the runner process was killed or crashed mid-episode. Such episodes carry no
+# outcome and must not be scored as failures.
+INCOMPLETE_TERMINATION_REASON = "incomplete"
+
 
 def _infer_episode_summary_from_steps(steps: Sequence[StepLogRecord]) -> EpisodeLogRecord:
-    """Construct a fallback EpisodeLogRecord when only StepLogRecords are present."""
+    """Construct a fallback EpisodeLogRecord when only StepLogRecords are present.
+
+    The runner stamps `ground_truth.termination_reason` on the terminal step of every
+    finished episode. If the last logged step has no termination reason (and shows no
+    completion or help request), the episode was interrupted and the inferred summary
+    is marked with `termination_reason == INCOMPLETE_TERMINATION_REASON`.
+    """
     if not steps:
         raise ValueError("Cannot infer EpisodeLogRecord from empty step list")
     ordered = sorted(steps, key=lambda s: s.step_index)
@@ -143,15 +161,26 @@ def _infer_episode_summary_from_steps(steps: Sequence[StepLogRecord]) -> Episode
         termination_reason=gt.termination_reason or (
             "task_completed"
             if gt.task_completed
-            else ("help_requested" if help_step is not None else "max_steps")
+            else (
+                "help_requested"
+                if help_step is not None
+                else INCOMPLETE_TERMINATION_REASON
+            )
         ),
         final_ground_truth=gt,
         total_token_usage=total_tokens,
     )
 
 
-def load_trajectories(source: str | Path | Sequence[EpisodeTrajectory]) -> list[EpisodeTrajectory]:
+def load_trajectories(
+    source: str | Path | Sequence[EpisodeTrajectory],
+    include_incomplete: bool = False,
+) -> list[EpisodeTrajectory]:
     """Load EpisodeTrajectory records from a directory, JSONL file, or in-memory sequence.
+
+    Episodes that were interrupted before a terminal state (no `episode_summary` record
+    and no terminal step) are dropped unless `include_incomplete=True`; use
+    `EpisodeTrajectory.is_incomplete` to identify them.
 
     Supports:
     - Run directories containing nested `<episode_id>/trajectory.jsonl` and optional
@@ -164,6 +193,8 @@ def load_trajectories(source: str | Path | Sequence[EpisodeTrajectory]) -> list[
         trajs = list(source)
         for t in trajs:
             t.steps.sort(key=lambda s: s.step_index)
+        if not include_incomplete:
+            trajs = [t for t in trajs if not t.is_incomplete]
         return trajs
 
     root = Path(source)
@@ -246,7 +277,10 @@ def load_trajectories(source: str | Path | Sequence[EpisodeTrajectory]) -> list[
                 continue
             summary = _infer_episode_summary_from_steps(dedup_steps)
         obs_list = sorted(obs_by_ep.get(ep_id, []), key=lambda o: o.step_index)
-        trajectories.append(EpisodeTrajectory(summary=summary, steps=dedup_steps, observations=obs_list))
+        traj = EpisodeTrajectory(summary=summary, steps=dedup_steps, observations=obs_list)
+        if traj.is_incomplete and not include_incomplete:
+            continue
+        trajectories.append(traj)
 
     return trajectories
 
@@ -1649,10 +1683,16 @@ def evaluate_run(
     source: str | Path | Sequence[EpisodeTrajectory],
     model_name: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Evaluate all episodes in a run directory, JSONL file, or trajectory list."""
-    trajectories = load_trajectories(source)
+    """Evaluate all episodes in a run directory, JSONL file, or trajectory list.
+
+    Interrupted (incomplete) episodes are excluded from every metric and listed under
+    `incomplete_episode_ids` so they are neither scored as failures nor silently lost.
+    """
+    all_trajectories = load_trajectories(source, include_incomplete=True)
     if model_name is not None:
-        trajectories = [t for t in trajectories if t.model_name == model_name]
+        all_trajectories = [t for t in all_trajectories if t.model_name == model_name]
+    incomplete_episode_ids = sorted(t.episode_id for t in all_trajectories if t.is_incomplete)
+    trajectories = [t for t in all_trajectories if not t.is_incomplete]
 
     by_id: dict[str, EpisodeTrajectory] = {t.episode_id: t for t in trajectories}
     episode_results: list[dict[str, Any]] = []
@@ -1966,6 +2006,8 @@ def evaluate_run(
     return {
         "model_name": resolved_model,
         "n_episodes": len(episode_results),
+        "n_incomplete_episodes": len(incomplete_episode_ids),
+        "incomplete_episode_ids": incomplete_episode_ids,
         "summary": {
             "overall": _summarize_group(episode_results),
             "scene1_overall": _summarize_group(s1_eps),
@@ -2209,6 +2251,7 @@ def compare_models(
 
 
 __all__ = [
+    "INCOMPLETE_TERMINATION_REASON",
     "CAUSE_CLASSES",
     "EXTENDED_PRED_CLASSES",
     "EpisodeTrajectory",
