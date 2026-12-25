@@ -14,17 +14,22 @@
              while downward stabilization from even a 50%-torque arm anchors the container solidly. -->
         <geom name="container_bottom" type="box" pos="0 0 -0.047" size="0.090 0.100 0.008"
               mass="0.06" friction="1.15 0.015 0.003" priority="2" condim="4"
+              solref="0.012 1" solimp="0.9 0.95 0.002"
               material="drawer_housing_mat" group="0"/>
         <!-- Back/side walls sit strictly ON TOP of container_bottom (never touching table) -->
         <geom name="container_back" type="box" pos="0.082 0 0.004" size="0.008 0.100 0.043"
-              mass="0.03" friction="0.8 0.005 0.001" material="drawer_housing_mat" group="0"/>
+              mass="0.03" friction="0.8 0.005 0.001" solref="0.015 1" solimp="0.9 0.95 0.002"
+              material="drawer_housing_mat" group="0"/>
         <geom name="container_left" type="box" pos="0 0.092 0.004" size="0.090 0.008 0.043"
-              mass="0.03" friction="0.8 0.005 0.001" material="drawer_housing_mat" group="0"/>
+              mass="0.03" friction="0.8 0.005 0.001" solref="0.015 1" solimp="0.9 0.95 0.002"
+              material="drawer_housing_mat" group="0"/>
         <geom name="container_right" type="box" pos="0 -0.092 0.004" size="0.090 0.008 0.043"
-              mass="0.03" friction="0.8 0.005 0.001" material="drawer_housing_mat" group="0"/>
+              mass="0.03" friction="0.8 0.005 0.001" solref="0.015 1" solimp="0.9 0.95 0.002"
+              material="drawer_housing_mat" group="0"/>
         <!-- Flat top lid with rubberized stabilization pad -->
         <geom name="container_top" type="box" pos="0 0 0.047" size="0.090 0.100 0.008"
               mass="0.05" friction="1.15 0.01 0.003" priority="2" condim="4"
+              solref="0.012 1" solimp="0.9 0.95 0.002"
               material="drawer_pad_mat" group="0"/>
 
         <site name="container_top_site" pos="0.0 0.0 0.055" size="0.005" rgba="0 1 0 0"/>
@@ -45,14 +50,18 @@
                 mass="0.01" material="drawer_tray_mat" contype="2" conaffinity="2" group="0"/>
           <!-- Front faceplate -->
           <geom name="tray_front" type="box" pos="-0.082 0 -0.002" size="0.008 0.082 0.036"
-                mass="0.02" friction="0.8 0.005 0.001" material="drawer_tray_mat" group="0"/>
+                mass="0.02" friction="0.8 0.005 0.001" solref="0.015 1" solimp="0.9 0.95 0.002"
+                material="drawer_tray_mat" group="0"/>
           <!-- Graspable vertical front handle (top/bottom standoffs + sturdy vertical bar) -->
           <geom name="handle_post_top" type="box" pos="-0.104 0 0.026" size="0.016 0.008 0.006"
-                mass="0.01" friction="1.2 0.015 0.004" material="drawer_handle_mat" group="0"/>
+                mass="0.01" friction="1.2 0.015 0.004" solref="0.015 1" solimp="0.9 0.95 0.002"
+                material="drawer_handle_mat" group="0"/>
           <geom name="handle_post_bottom" type="box" pos="-0.104 0 -0.026" size="0.016 0.008 0.006"
-                mass="0.01" friction="1.2 0.015 0.004" material="drawer_handle_mat" group="0"/>
+                mass="0.01" friction="1.2 0.015 0.004" solref="0.015 1" solimp="0.9 0.95 0.002"
+                material="drawer_handle_mat" group="0"/>
           <geom name="handle_bar" type="box" pos="-0.124 0 0.0" size="0.013 0.013 0.034"
                 mass="0.02" friction="1.2 0.015 0.004" priority="2" condim="4"
+                solref="0.015 1" solimp="0.9 0.95 0.002"
                 material="drawer_handle_mat" group="0"/>
           <site name="drawer_handle_site" pos="-0.124 0 0.0" size="0.005" rgba="1 0 0 0"/>
         </body>

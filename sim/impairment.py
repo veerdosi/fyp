@@ -36,6 +36,7 @@ HEALTHY_ARM_TORQUE_LIMITS: np.ndarray = np.array(
 OSC_ARM_POS_KP: float = 240.0
 OSC_ARM_ORI_KP: float = 45.0
 GRIPPER_ACTUATOR_GAIN_SCALE: float = 3.0
+GRIPPER_ACTUATOR_FORCE_LIMIT: float = 22.0
 
 
 def get_arm_actuator_ids(sim, arm: SingleArm, robot_prefix: str = "robot0_") -> list[int]:
@@ -100,7 +101,9 @@ def apply_arm_impairment(
         applied[arm] = eff_limits
 
     # Scale Robotiq85 position-actuator gain & bias symmetrically so fingerpad friction
-    # holds reliably up to arm torque saturation without premature jaw opening.
+    # holds reliably up to arm torque saturation without premature jaw opening, while
+    # capping finger actuator force so pinched/opening fingers can never inject unbounded
+    # impulses into lightweight objects (preventing MuJoCo QACC NaNs and container launches).
     for arm in ("left", "right"):
         for f_idx in (1, 2):
             gname = f"gripper0_{arm}_finger_{f_idx}"
@@ -112,6 +115,9 @@ def apply_arm_impairment(
             if abs(float(model.actuator_gainprm[gid, 0])) <= 25.0:
                 model.actuator_gainprm[gid, 0] *= GRIPPER_ACTUATOR_GAIN_SCALE
                 model.actuator_biasprm[gid, 1] *= GRIPPER_ACTUATOR_GAIN_SCALE
+            model.actuator_forcelimited[gid] = 1
+            model.actuator_forcerange[gid, 0] = -GRIPPER_ACTUATOR_FORCE_LIMIT
+            model.actuator_forcerange[gid, 1] = GRIPPER_ACTUATOR_FORCE_LIMIT
 
     # Enable realistic rolling resistance on TIAGo's non-spinning wheel/caster collision geoms
     # and base slide/yaw joints so Robosuite's [-600, 600] N mobile base velocity actuators

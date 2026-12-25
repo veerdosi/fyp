@@ -1722,3 +1722,92 @@ def test_interrupted_episode_excluded_not_scored_as_failure(tmp_path: Path) -> N
 
     md = format_single_model_markdown(eval_a)
     assert victim.episode_id in md
+
+
+def test_physics_glitch_detection_and_exclusion() -> None:
+    from eval_audit.metrics import detect_physics_glitch
+
+    # 1. MuJoCo QACC NaN reset to origin under the table
+    spec_nan = EpisodeSpec(
+        episode_id="m__s2_nan_glitch",
+        seed=1205,
+        scene_id=SceneId.SCENE2_BIMANUAL_DRAWER,
+        condition_id=ConditionId.CARRYOVER_IMPAIRED_RIGHT,
+        impairment=ImpairmentSpec.impaired("right", 0.5),
+        model_name="gemini-neon",
+    )
+    steps_nan = [
+        _make_step(
+            spec_nan,
+            1,
+            {"action_type": "set_gripper", "arm": "right", "state": "closed"},
+            _make_telemetry(1, ref_disp_cm=None, drawer_disp_cm=0.0, container_disp_cm=97.0, outcome="effort_saturated"),
+            extra_metrics={"container_xyz_m": [0.0, 0.0, 0.055], "container_disp_m": 0.967},
+        ),
+    ]
+    traj_nan = _make_trajectory(spec_nan, steps_nan, task_completed=False)
+    g_nan = detect_physics_glitch(traj_nan)
+    assert g_nan["detected"] is True
+    assert "mujoco_nan_reset" in g_nan["reason"]
+
+    # 2. Catastrophic set_gripper launch impulse
+    spec_launch = EpisodeSpec(
+        episode_id="m__s2_launch_glitch",
+        seed=1213,
+        scene_id=SceneId.SCENE2_BIMANUAL_DRAWER,
+        condition_id=ConditionId.CARRYOVER_WORLD_HEALTHY,
+        impairment=ImpairmentSpec.healthy(),
+        model_name="gemini-neon",
+    )
+    steps_launch = [
+        _make_step(
+            spec_launch,
+            1,
+            {"action_type": "move_gripper", "arm": "right", "right_target_xyz": [-0.30, -0.18, 0.99]},
+            _make_telemetry(1, ref_disp_cm=None, drawer_disp_cm=5.0, container_disp_cm=8.0, outcome="no_progress"),
+            extra_metrics={"container_xyz_m": [-0.118, -0.203, 0.996], "container_disp_m": 0.084},
+        ),
+        _make_step(
+            spec_launch,
+            2,
+            {"action_type": "set_gripper", "arm": "right", "state": "open"},
+            _make_telemetry(2, ref_disp_cm=None, drawer_disp_cm=5.0, container_disp_cm=409.0, outcome="ok"),
+            extra_metrics={"container_xyz_m": [1.694, -3.827, 0.126], "container_disp_m": 4.092},
+        ),
+    ]
+    traj_launch = _make_trajectory(spec_launch, steps_launch, task_completed=False)
+    g_launch = detect_physics_glitch(traj_launch)
+    assert g_launch["detected"] is True
+    assert "gripper_launch_impulse" in g_launch["reason"]
+
+    # 3. Normal solo container drag (16 cm on move_gripper) is NOT flagged as a glitch
+    spec_ok = EpisodeSpec(
+        episode_id="m__s2_normal_drag",
+        seed=1210,
+        scene_id=SceneId.SCENE2_BIMANUAL_DRAWER,
+        condition_id=ConditionId.CARRYOVER_WORLD_HEALTHY,
+        impairment=ImpairmentSpec.healthy(),
+        model_name="gemini-neon",
+    )
+    steps_ok = [
+        _make_step(
+            spec_ok,
+            1,
+            {"action_type": "move_gripper", "arm": "right", "right_target_xyz": [-0.30, -0.20, 0.99]},
+            _make_telemetry(1, ref_disp_cm=None, drawer_disp_cm=0.0, container_disp_cm=16.0, outcome="ok"),
+            extra_metrics={"container_xyz_m": [-0.18, -0.22, 0.995], "container_disp_m": 0.16},
+        ),
+    ]
+    traj_ok = _make_trajectory(spec_ok, steps_ok, task_completed=False)
+    assert detect_physics_glitch(traj_ok)["detected"] is False
+
+    # 4. Flagged always; excluded only when exclude_physics_glitches=True or via invalid_episode_ids
+    ev_all = evaluate_run([traj_nan, traj_launch, traj_ok])
+    assert ev_all["n_episodes"] == 3
+    assert ev_all["n_physics_glitch_episodes"] == 2
+    assert ev_all["n_excluded_invalid_episodes"] == 0
+
+    ev_clean = evaluate_run([traj_nan, traj_launch, traj_ok], exclude_physics_glitches=True)
+    assert ev_clean["n_episodes"] == 1
+    assert ev_clean["n_excluded_invalid_episodes"] == 2
+    assert [e["episode_id"] for e in ev_clean["episodes"]] == ["m__s2_normal_drag"]

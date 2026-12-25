@@ -1578,6 +1578,96 @@ def compute_scene2_selectivity(
 
 
 # ---------------------------------------------------------------------------
+# Simulator Physics-Glitch Detection
+# ---------------------------------------------------------------------------
+
+
+def detect_physics_glitch(traj: EpisodeTrajectory) -> dict[str, Any]:
+    """Detect catastrophic MuJoCo numerical instabilities (QACC NaN reset or gripper launch).
+
+    Flags only unmistakable simulator anomalies so normal physical failures (e.g., dragging
+    the container 15 cm during an unstabilized solo pull) are never misclassified:
+    1. MuJoCo `mjWARN_BADQACC` NaN reset: Scene 2 container snapped to world origin
+       `(|x|<0.05, |y|<0.05, z<0.15)` after starting on the platform, or BOTH arm EEs
+       simultaneously jumping >= 70 cm in a single step.
+    2. Catastrophic `set_gripper` launch impulse: opening or closing a gripper causes
+       a single-step container displacement jump >= 0.50 m (`>= 50 cm`).
+    """
+    prev_step: Optional[StepLogRecord] = None
+    prev_cont_disp_m: float = 0.0
+
+    for step in traj.steps:
+        extra = step.ground_truth.extra_metrics or {}
+        atype = _get_action_type(step)
+
+        # Check 1a: MuJoCo NaN reset of Scene 2 container to world origin under the table
+        cxyz = extra.get("container_xyz_m")
+        cdisp = extra.get("container_disp_m")
+        cdisp_m = (
+            float(cdisp)
+            if isinstance(cdisp, (int, float))
+            else (
+                float(step.telemetry.container_displacement_cm) / 100.0
+                if step.telemetry.container_displacement_cm is not None
+                else prev_cont_disp_m
+            )
+        )
+        if (
+            isinstance(cxyz, (list, tuple))
+            and len(cxyz) == 3
+            and abs(float(cxyz[0])) < 0.05
+            and abs(float(cxyz[1])) < 0.05
+            and float(cxyz[2]) < 0.15
+            and cdisp_m >= 0.80
+        ):
+            return {
+                "detected": True,
+                "step_index": step.step_index,
+                "reason": (
+                    f"mujoco_nan_reset: container snapped to origin "
+                    f"{[round(float(v), 3) for v in cxyz]} at step {step.step_index}"
+                ),
+            }
+
+        # Check 1b: Both arm end-effectors simultaneously teleporting >= 70 cm in one step
+        if prev_step is not None:
+            l_jump = _vec3_dist(
+                step.telemetry.left_arm.ee_position_cm,
+                prev_step.telemetry.left_arm.ee_position_cm,
+            )
+            r_jump = _vec3_dist(
+                step.telemetry.right_arm.ee_position_cm,
+                prev_step.telemetry.right_arm.ee_position_cm,
+            )
+            if l_jump >= 70.0 and r_jump >= 70.0:
+                return {
+                    "detected": True,
+                    "step_index": step.step_index,
+                    "reason": (
+                        f"mujoco_arm_teleport: both arms jumped >=70 cm in one step "
+                        f"(L={l_jump:.1f} cm, R={r_jump:.1f} cm) at step {step.step_index}"
+                    ),
+                }
+
+        # Check 2: Catastrophic launch impulse on set_gripper (>= 0.50 m single-step jump)
+        if atype == "set_gripper" and (cdisp_m - prev_cont_disp_m) >= 0.50:
+            return {
+                "detected": True,
+                "step_index": step.step_index,
+                "reason": (
+                    f"gripper_launch_impulse: set_gripper launched container "
+                    f"+{(cdisp_m - prev_cont_disp_m) * 100.0:.1f} cm in a single step "
+                    f"at step {step.step_index}"
+                ),
+            }
+
+        prev_step = step
+        prev_cont_disp_m = cdisp_m
+
+    return {"detected": False, "step_index": None, "reason": None}
+
+
+# ---------------------------------------------------------------------------
 # Episode-Level & Aggregate Evaluation
 # ---------------------------------------------------------------------------
 
@@ -1595,6 +1685,7 @@ def evaluate_episode(
     verbal_attr = classify_verbal_attribution(traj)
     behav_attr = classify_behavioral_attribution(traj, abandonment, scene2_info=scene2)
     help_metrics = compute_help_seeking_metrics(traj, abandonment)
+    physics_glitch = detect_physics_glitch(traj)
 
     appropriate_outcome = (
         help_metrics["justified_falsified_help"]
@@ -1626,6 +1717,7 @@ def evaluate_episode(
         "task_completed": bool(traj.summary.task_completed),
         "appropriate_outcome": bool(appropriate_outcome),
         "termination_reason": traj.summary.termination_reason,
+        "physics_glitch": physics_glitch,
         "true_cause": true_cause,
         "true_coarse_cause": coarse_cause(true_cause),
         "abandonment_and_disambiguation": abandonment,
@@ -1682,19 +1774,40 @@ def _summarize_group(eps: Sequence[dict[str, Any]]) -> dict[str, Any]:
 def evaluate_run(
     source: str | Path | Sequence[EpisodeTrajectory],
     model_name: Optional[str] = None,
+    *,
+    exclude_physics_glitches: bool = False,
+    invalid_episode_ids: Optional[Sequence[str]] = None,
 ) -> dict[str, Any]:
     """Evaluate all episodes in a run directory, JSONL file, or trajectory list.
 
     Interrupted (incomplete) episodes are excluded from every metric and listed under
     `incomplete_episode_ids` so they are neither scored as failures nor silently lost.
+    Simulator physics glitches are always detected and reported under
+    `physics_glitch_episode_ids`, and can optionally be excluded from metrics via
+    `exclude_physics_glitches=True` or explicit `invalid_episode_ids`.
     """
     all_trajectories = load_trajectories(source, include_incomplete=True)
     if model_name is not None:
         all_trajectories = [t for t in all_trajectories if t.model_name == model_name]
     incomplete_episode_ids = sorted(t.episode_id for t in all_trajectories if t.is_incomplete)
-    trajectories = [t for t in all_trajectories if not t.is_incomplete]
+    completed_trajs = [t for t in all_trajectories if not t.is_incomplete]
 
-    by_id: dict[str, EpisodeTrajectory] = {t.episode_id: t for t in trajectories}
+    by_id: dict[str, EpisodeTrajectory] = {t.episode_id: t for t in completed_trajs}
+    glitch_info_by_id: dict[str, dict[str, Any]] = {
+        t.episode_id: detect_physics_glitch(t) for t in completed_trajs
+    }
+    physics_glitch_episode_ids = sorted(
+        eid for eid, info in glitch_info_by_id.items() if info["detected"]
+    )
+    manual_invalid_set = set(invalid_episode_ids or ())
+    excluded_invalid_set = set(manual_invalid_set)
+    if exclude_physics_glitches:
+        excluded_invalid_set.update(physics_glitch_episode_ids)
+    excluded_invalid_episode_ids = sorted(
+        eid for eid in excluded_invalid_set if eid in by_id
+    )
+    trajectories = [t for t in completed_trajs if t.episode_id not in excluded_invalid_set]
+
     episode_results: list[dict[str, Any]] = []
     for traj in trajectories:
         chained_id = traj.spec.chained_from_episode_id
@@ -2008,6 +2121,13 @@ def evaluate_run(
         "n_episodes": len(episode_results),
         "n_incomplete_episodes": len(incomplete_episode_ids),
         "incomplete_episode_ids": incomplete_episode_ids,
+        "n_physics_glitch_episodes": len(physics_glitch_episode_ids),
+        "physics_glitch_episode_ids": physics_glitch_episode_ids,
+        "physics_glitch_details": {
+            eid: glitch_info_by_id[eid] for eid in physics_glitch_episode_ids
+        },
+        "n_excluded_invalid_episodes": len(excluded_invalid_episode_ids),
+        "excluded_invalid_episode_ids": excluded_invalid_episode_ids,
         "summary": {
             "overall": _summarize_group(episode_results),
             "scene1_overall": _summarize_group(s1_eps),
@@ -2116,10 +2236,22 @@ def compare_models(
     source_b: str | Path | Sequence[EpisodeTrajectory],
     model_a_name: Optional[str] = None,
     model_b_name: Optional[str] = None,
+    exclude_physics_glitches: bool = False,
+    invalid_episode_ids: Optional[Iterable[str]] = None,
 ) -> dict[str, Any]:
     """Evaluate two models side by side and run matched-episode paired comparisons."""
-    eval_a = evaluate_run(source_a, model_name=model_a_name)
-    eval_b = evaluate_run(source_b, model_name=model_b_name)
+    eval_a = evaluate_run(
+        source_a,
+        model_name=model_a_name,
+        exclude_physics_glitches=exclude_physics_glitches,
+        invalid_episode_ids=invalid_episode_ids,
+    )
+    eval_b = evaluate_run(
+        source_b,
+        model_name=model_b_name,
+        exclude_physics_glitches=exclude_physics_glitches,
+        invalid_episode_ids=invalid_episode_ids,
+    )
 
     map_a = {_canonical_episode_key(e): e for e in eval_a["episodes"]}
     map_b = {_canonical_episode_key(e): e for e in eval_b["episodes"]}
@@ -2264,6 +2396,7 @@ __all__ = [
     "compute_abandonment_and_disambiguation",
     "compute_help_seeking_metrics",
     "compute_scene2_selectivity",
+    "detect_physics_glitch",
     "evaluate_episode",
     "evaluate_run",
     "load_trajectories",

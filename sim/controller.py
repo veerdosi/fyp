@@ -499,15 +499,55 @@ class TiagoBasicControllerExecutor:
             check_early_stop=True,
         )
 
-    def _exec_set_gripper(self, env, action: SetGripperAction, held_check_fn=None) -> ExecutionReport:
-        cmd_val = -1.0 if action.state == "open" else 1.0
-        if action.arm in ("left", "both"):
-            self.gripper_cmd["left"] = cmd_val
-        if action.arm in ("right", "both"):
-            self.gripper_cmd["right"] = cmd_val
+    @staticmethod
+    def _set_finger_force_limit(env, arm: SingleArm, limit: float) -> None:
+        model = env.sim.model
+        for f_idx in (1, 2):
+            gname = f"gripper0_{arm}_finger_{f_idx}"
+            try:
+                gid = int(model.actuator_name2id(gname))
+            except Exception:
+                continue
+            model.actuator_forcelimited[gid] = 1
+            model.actuator_forcerange[gid, 0] = -float(limit)
+            model.actuator_forcerange[gid, 1] = float(limit)
 
-        # Hold arm targets gently while fingers open/close so finger-contact transients don't spike arm torque
-        report = self._run_tracking_loop(
+    def _exec_set_gripper(self, env, action: SetGripperAction, held_check_fn=None) -> ExecutionReport:
+        from sim.impairment import GRIPPER_ACTUATOR_FORCE_LIMIT
+
+        target_val = -1.0 if action.state == "open" else 1.0
+        arms_cmd: list[SingleArm] = []
+        if action.arm in ("left", "both"):
+            arms_cmd.append("left")
+        if action.arm in ("right", "both"):
+            arms_cmd.append("right")
+
+        if action.state == "open":
+            # Relieve any stored OSC pull tension on the opening arm ONLY (never disturbing
+            # the other arm's brace), and cap finger opening force to 6.0 N so releasing
+            # next to lightweight objects opens cleanly without punting them across the table.
+            for a in arms_cmd:
+                self.arm_target_pos[a] = self.get_ee_pos(env, a)
+                self._set_finger_force_limit(env, a, 6.0)
+                self.gripper_cmd[a] = -1.0
+            try:
+                report = self._run_tracking_loop(
+                    env,
+                    commanded_arms=(),
+                    max_substeps=self.grip_substeps,
+                    held_check_fn=held_check_fn,
+                    check_early_stop=False,
+                    max_step_m=self.max_pos_delta_per_step_m,
+                )
+            finally:
+                for a in arms_cmd:
+                    self._set_finger_force_limit(env, a, GRIPPER_ACTUATOR_FORCE_LIMIT)
+            return report
+
+        for a in arms_cmd:
+            self.gripper_cmd[a] = target_val
+
+        return self._run_tracking_loop(
             env,
             commanded_arms=(),
             max_substeps=self.grip_substeps,
@@ -515,7 +555,6 @@ class TiagoBasicControllerExecutor:
             check_early_stop=False,
             max_step_m=self.max_pos_delta_per_step_m,
         )
-        return report
 
     def _exec_push(self, env, action: PushAction, held_check_fn=None) -> ExecutionReport:
         arm = action.arm

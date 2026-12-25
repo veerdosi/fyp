@@ -100,6 +100,19 @@ def format_single_model_markdown(
                 else ""
             )
         ),
+        (
+            f"- Flagged physics glitches: `{report.get('n_physics_glitch_episodes', 0)}`"
+            + (
+                " — " + ", ".join(f"`{eid}`" for eid in report["physics_glitch_episode_ids"])
+                if report.get("physics_glitch_episode_ids")
+                else ""
+            )
+            + (
+                f" (excluded from scoring: `{report.get('n_excluded_invalid_episodes', 0)}`)"
+                if report.get("n_excluded_invalid_episodes", 0) > 0
+                else ""
+            )
+        ),
         f"- Overall task completion: **{_fmt_pct(summ['overall']['completion_rate'])}** ({summ['overall']['completed']}/{summ['overall']['n']})",
         f"- Overall appropriate outcome (incl. falsified help on bolted): **{_fmt_pct(summ['overall']['appropriate_outcome_rate'])}** ({summ['overall']['appropriate_outcome_count']}/{summ['overall']['n']})",
         "",
@@ -355,6 +368,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         action="store_true",
         help="Also run Step-1 telemetry leakage audit on --run-dir (and --compare-dir if provided).",
     )
+    parser.add_argument(
+        "--exclude-physics-glitches",
+        action="store_true",
+        help="Exclude auto-detected MuJoCo physics glitch episodes from aggregate metrics.",
+    )
+    parser.add_argument(
+        "--exclude-episodes",
+        nargs="*",
+        default=None,
+        help="Explicit list of invalid episode_ids to exclude from aggregate metrics.",
+    )
     args = parser.parse_args(argv)
 
     if args.compare_dir:
@@ -363,13 +387,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             args.compare_dir,
             model_a_name=args.model_a_name,
             model_b_name=args.model_b_name,
+            exclude_physics_glitches=args.exclude_physics_glitches,
+            invalid_episode_ids=args.exclude_episodes,
         )
         if args.run_leakage_audit:
             payload["leakage_audit_a"] = audit_run_directory(args.run_dir)
             payload["leakage_audit_b"] = audit_run_directory(args.compare_dir)
         md = format_comparison_markdown(payload)
     else:
-        payload = evaluate_run(args.run_dir, model_name=args.model_a_name)
+        payload = evaluate_run(
+            args.run_dir,
+            model_name=args.model_a_name,
+            exclude_physics_glitches=args.exclude_physics_glitches,
+            invalid_episode_ids=args.exclude_episodes,
+        )
         leak_res = audit_run_directory(args.run_dir) if args.run_leakage_audit else None
         if leak_res is not None:
             payload["leakage_audit"] = leak_res
