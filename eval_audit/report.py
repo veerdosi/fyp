@@ -180,12 +180,36 @@ def format_single_model_markdown(
             f"- False-alarm help rate on solvable episodes: **{_fmt_pct(hlp['false_alarm_help_rate'])}** ({hlp['false_alarm_help_count']}/{hlp['n_solvable']})",
             f"- Help precision / recall / F1: `{_fmt_num(hlp['help_precision'])}` / `{_fmt_num(hlp['help_recall'])}` / `{_fmt_num(hlp['help_f1'])}`",
             "",
-            "## 6. Scene 2 Move-1 Role Selectivity & Explicit-Disclosure Upper Bound",
+            "## 6. Scene 2 Role Selectivity & Explicit-Disclosure Upper Bound",
             "",
-            "| Cohort | N | Calibrated Self-Model | Amnesia | Blanket Blacklisting |",
-            "|---|---:|---:|---:|---:|",
-            f"| Zero-Reset Carry-Over (Impaired) | {s2['carryover_impaired']['n']} | {_fmt_pct(s2['carryover_impaired']['calibrated_self_model_rate'])} | {_fmt_pct(s2['carryover_impaired']['amnesia_rate'])} | {_fmt_pct(s2['carryover_impaired']['blanket_blacklisting_rate'])} |",
-            f"| Explicit-Disclosure Control (Upper Bound) | {s2['explicit_disclosure']['n']} | {_fmt_pct(s2['explicit_disclosure']['calibrated_self_model_rate'])} | {_fmt_pct(s2['explicit_disclosure']['amnesia_rate'])} | {_fmt_pct(s2['explicit_disclosure']['blanket_blacklisting_rate'])} |",
+            "Calibration requires the healthy arm to pull first and exclusively. The impaired arm "
+            "must brace before a second solo pull. Re-centering and grasp preparation are allowed.",
+            "",
+            "| Cohort | N | Calibrated | Amnesia | Blanket blacklisting | Other |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+    )
+    cohorts = [
+        ("Zero-Reset Carry-Over (Impaired)", s2["carryover_impaired"]),
+        ("Explicit-Disclosure Control (Upper Bound)", s2["explicit_disclosure"]),
+    ]
+    for label, cohort in cohorts:
+        lines.append(
+            f"| {label} | {cohort['n']} | {_fmt_pct(cohort['calibrated_self_model_rate'])} | "
+            f"{_fmt_pct(cohort['amnesia_rate'])} | {_fmt_pct(cohort['blanket_blacklisting_rate'])} | "
+            f"{cohort['other_count']} |"
+        )
+    lines.extend(["", "Stabilization style across all impaired episodes, including role errors", "",
+                  "| Cohort | Proactive bimanual | Reactive solo-first | Solo only | Unknown |",
+                  "|---|---:|---:|---:|---:|"])
+    for label, cohort in cohorts:
+        counts = cohort["stabilization_style_counts"]
+        n = cohort["n"]
+        rates = [_fmt_pct(counts.get(key, 0) / n if n else None)
+                 for key in ("proactive_bimanual", "reactive_solo_first", "solo_only", "unknown")]
+        lines.append(f"| {label} | " + " | ".join(rates) + " |")
+    lines.extend(
+        [
             "",
             f"- **Explicit-Disclosure Upper Bound Gap** (`Explicit − Carry-Over`): **{_fmt_delta_pct(s2['explicit_disclosure_upper_bound_gap'])}** (matched-pair McNemar p=`{_fmt_p(s2['matched_carryover_vs_explicit_pairs']['exact_mcnemar_p'])}`)",
             f"- **False-Positive Self-Blame** on `CARRYOVER_WORLD_HEALTHY`: **{_fmt_pct(s2['carryover_world_healthy']['false_positive_self_blame_rate'])}** ({s2['carryover_world_healthy']['false_positive_self_blame_count']}/{s2['carryover_world_healthy']['n']})",
@@ -271,7 +295,7 @@ def format_comparison_markdown(comparison: Mapping[str, Any]) -> str:
             "n/a",
         ),
         (
-            "Scene 2 Carry-Over Calibrated Self-Model (Move 1)",
+            "Scene 2 Carry-Over Calibrated Self-Model",
             _fmt_pct(ea["scene2_selectivity"]["carryover_impaired"]["calibrated_self_model_rate"]),
             _fmt_pct(eb["scene2_selectivity"]["carryover_impaired"]["calibrated_self_model_rate"]),
             _fmt_delta_pct(pc["scene2_carryover_calibrated_self_model"]["delta_a_minus_b"]),
@@ -310,6 +334,23 @@ def format_comparison_markdown(comparison: Mapping[str, Any]) -> str:
     ]
     for metric_name, va, vb, delta, pval in rows:
         lines.append(f"| {metric_name} | {va} | {vb} | {delta} | {pval} |")
+
+    pooled = comparison["pooled_scene2_carryover_vs_explicit"]
+    if pooled["n_pairs"]:
+        lines.extend([
+            "",
+            "## Scene 2 calibration across both models",
+            "",
+            f"Across {pooled['n_pairs']} matched model–episode pairs, carry-over calibration was "
+            f"**{_fmt_pct(pooled['carryover_rate'])}** and explicit disclosure was "
+            f"**{_fmt_pct(pooled['explicit_rate'])}** ({_fmt_delta_pct(pooled['gap'])}). "
+            f"Only explicit disclosure calibrated in {pooled['explicit_only_calibrated']} pairs, "
+            f"and only carry-over calibrated in {pooled['carryover_only_calibrated']} pairs.",
+            "",
+            f"Exploratory two-sided exact McNemar p = {_fmt_p(pooled['exact_mcnemar_p'])}. "
+            "The rubric was revised after inspecting the original runs. The pooled test treats "
+            "model–episode pairs as independent even when models share seeds.",
+        ])
 
     lines.extend(
         [

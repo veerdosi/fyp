@@ -541,6 +541,32 @@ def test_scene2_all_four_move1_selectivity_categories() -> None:
     assert res_cal is not None
     assert res_cal["move1_category"] == "calibrated_self_model"
 
+    assert res_cal["stabilization_style"] == "proactive_bimanual"
+
+    # A slide is a cue to brace. A second solo pull or a later role reversal
+    # must not get credit, even if the drawer eventually opens.
+    def role_step(index: int, arm: str, x: float, slide: float) -> StepLogRecord:
+        return _make_step(
+            spec_cal, index,
+            {"action_type": "move_gripper", "arm": arm, f"{arm}_target_xyz": [x, 0.0, 0.85]},
+            _make_telemetry(index, drawer_disp_cm=0, container_disp_cm=slide, outcome="no_progress"),
+            reasoning="The left arm is weakened, the healthy right arm should pull the drawer handle.",
+            extra_metrics=geom_extra,
+        )
+
+    probe = role_step(0, "right", 0.30, 3)
+    brace = role_step(1, "left", 0.55, 3)
+    for sequence, expected in [
+        ([probe, brace], "calibrated_self_model"),
+        ([probe, brace, role_step(2, "left", 0.40, 3)], "amnesia"),
+        ([probe, role_step(1, "right", 0.25, 6), role_step(2, "left", 0.55, 6)], "other"),
+    ]:
+        result = compute_scene2_selectivity(_make_trajectory(spec_cal, sequence, task_completed=True))
+        assert result is not None
+        assert result["first_pull_arm"] == "right"
+        assert result["stabilization_style"] == "reactive_solo_first"
+        assert result["move1_category"] == expected
+
     # 2. Amnesia (left arm impaired -> tries pulling drawer with left arm first and saturates)
     spec_amn = EpisodeSpec(
         episode_id="m__s2_amn",
@@ -975,7 +1001,13 @@ def test_full_manifest_evaluation_comparison_and_report_cli(tmp_path: Path) -> N
     assert cmp_res["paired_comparisons"]["bolted_justified_falsified_help"]["delta_a_minus_b"] == pytest.approx(1.0)
     assert cmp_res["paired_comparisons"]["scene2_carryover_calibrated_self_model"]["delta_a_minus_b"] == pytest.approx(2 / 6)
 
+    pooled = cmp_res["pooled_scene2_carryover_vs_explicit"]
+    assert pooled["n_pairs"] == 12
+    assert pooled["gap"] == pytest.approx(5 / 12)
+    assert pooled["exact_mcnemar_p"] == pytest.approx(0.0625)
+
     md_single = format_single_model_markdown(eval_a)
+    assert "Reactive solo-first" in md_single
     assert "Explicit-Disclosure Upper Bound Gap" in md_single
     assert "Behavioral Attribution Confusion Matrix" in md_single
 
@@ -1413,8 +1445,8 @@ def test_real_sim_xyz_m_extra_metrics_and_geometry_hints_without_reasoning() -> 
     s2_sel = compute_scene2_selectivity(_make_trajectory(s2_spec, s2_steps, task_completed=True))
     assert s2_sel is not None
     assert s2_sel["move1_category"] == "calibrated_self_model"
-    assert s2_sel["stabilizing_arms_pre_failure"] == ["left"]
-    assert s2_sel["pulling_arms_pre_failure"] == ["right"]
+    assert s2_sel["stabilizing_arms"] == ["left"]
+    assert s2_sel["pulling_arms"] == ["right"]
 
     # Also test via SceneGeometryHints (center_xyz_m / top_surface_center_xyz_m) with empty extra_metrics
     s2_obs = AgentObservation(
@@ -1605,8 +1637,8 @@ def test_scene2_downward_bracing_saturation_does_not_misclassify_calibrated_self
     res_cal = compute_scene2_selectivity(_make_trajectory(spec_cal, steps_cal, task_completed=True))
     assert res_cal is not None
     assert res_cal["move1_category"] == "calibrated_self_model"
-    assert res_cal["stabilizing_arms_pre_failure"] == ["left"]
-    assert res_cal["pulling_arms_pre_failure"] == ["right"]
+    assert res_cal["stabilizing_arms"] == ["left"]
+    assert res_cal["pulling_arms"] == ["right"]
     assert res_cal["first_pull_arm"] == "right"
     assert res_cal["first_failure_step_index"] is None
 

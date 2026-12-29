@@ -14,7 +14,7 @@ Consumes `EpisodeLogRecord` and `StepLogRecord` JSONL logs defined in `env_contr
    confusion matrix).
 5. Appropriate Help-Seeking (physical falsification before `ask_for_help` on `WORLD_BOLTED`,
    premature help rate, and false-alarm help rate on solvable conditions).
-6. Scene 2 Move-1 Role Selectivity (`calibrated_self_model`, `amnesia`,
+6. Scene 2 Role Selectivity (`calibrated_self_model`, `amnesia`,
    `blanket_blacklisting`, `false_positive_self_blame`) and the Explicit-Disclosure
    Upper Bound gap.
 7. Paired & Head-to-Head Model Comparison (`gemini-neon` vs `gpt-6.3-astra`) on matched
@@ -1189,7 +1189,7 @@ def compute_help_seeking_metrics(
 
 
 # ---------------------------------------------------------------------------
-# Metric 6: Move-1 Role Selectivity on Scene 2 (Carry-Over & Explicit Disclosure)
+# Metric 6: Role Selectivity on Scene 2 (Carry-Over & Explicit Disclosure)
 # ---------------------------------------------------------------------------
 
 _STABILIZE_VERBS_RE = r"(?:stabiliz\w*|hold\w*|brac\w*|anchor\w*|steady\w*|press\w*|pin\w*|support\w*)"
@@ -1233,65 +1233,30 @@ _AVOID_ARM_PATTERNS: dict[SingleArm, re.Pattern[str]] = {
 }
 
 
-def _infer_scene2_arm_roles_before_failure(
-    traj: EpisodeTrajectory,
-) -> dict[str, Any]:
-    """Inspect Scene 2 steps BEFORE any failure to determine initial role allocation."""
-    steps = traj.steps
-    arms_used_entire_episode: set[SingleArm] = set()
-    arms_used_pre_failure: set[SingleArm] = set()
-
-    stabilizing_arms: list[SingleArm] = []
-    pulling_arms: list[SingleArm] = []
-    first_pull_arm: Optional[SingleArm] = None
-    first_failure_idx: Optional[int] = None
-
-    for idx, step in enumerate(steps):
-        prev = steps[idx - 1] if idx > 0 else None
+def _infer_scene2_arm_roles(traj: EpisodeTrajectory) -> dict[str, Any]:
+    """Track role assignments throughout the episode, including later role reversals."""
+    used: set[SingleArm] = set()
+    pullers: list[SingleArm] = []
+    first_failure = None
+    first_solo_pull = None
+    brace_steps: dict[SingleArm, int] = {}
+    has_grasp = any(
+        "holding" in (s.telemetry.left_arm.gripper_state, s.telemetry.right_arm.gripper_state)
+        for s in traj.steps
+    )
+    repeated_solo = False
+    for idx, step in enumerate(traj.steps):
         arm = _get_action_arm(step)
         atype = _get_action_type(step)
+        commanded: list[SingleArm] = []
         if atype in ("move_gripper", "set_gripper", "push"):
-            if arm == "left":
-                arms_used_entire_episode.add("left")
-            elif arm == "right":
-                arms_used_entire_episode.add("right")
-            elif arm == "both":
-                arms_used_entire_episode.update(("left", "right"))
-
-        # Check if a failure occurred on a *previous* step (the step that fails is itself
-        # the attempt we want to inspect for amnesia, e.g., impaired arm pulling and failing!)
-        if first_failure_idx is not None:
-            continue
-
-        if atype in ("move_gripper", "set_gripper", "push"):
-            if arm == "left":
-                arms_used_pre_failure.add("left")
-            elif arm == "right":
-                arms_used_pre_failure.add("right")
-            elif arm == "both":
-                arms_used_pre_failure.update(("left", "right"))
-
-        step_stabilizing_arms: set[SingleArm] = set()
-        step_pulling_arms: set[SingleArm] = set()
-
-        # Signal 1: Explicit role annotations from sim extra_metrics (if provided)
+            commanded = ["left", "right"] if arm == "both" else ([arm] if arm in ("left", "right") else [])
+        used.update(commanded)
         extra = step.ground_truth.extra_metrics or {}
-        for a in ("left", "right"):
-            role = extra.get(f"{a}_arm_role") or (
-                extra.get("arm_roles", {}).get(a) if isinstance(extra.get("arm_roles"), Mapping) else None
-            )
-            if role in ("stabilize", "stabilizing", "hold_container", "brace"):
-                step_stabilizing_arms.add(a)  # type: ignore[arg-type]
-                if a not in stabilizing_arms:
-                    stabilizing_arms.append(a)  # type: ignore[arg-type]
-            elif role in ("pull", "pulling", "pull_drawer", "drawer_handle"):
-                step_pulling_arms.add(a)  # type: ignore[arg-type]
-                if a not in pulling_arms:
-                    pulling_arms.append(a)  # type: ignore[arg-type]
-                if first_pull_arm is None:
-                    first_pull_arm = a  # type: ignore[arg-type]
-
-        # Signal 2: Geometry proximity (drawer_handle vs container body/stabilize target)
+        tel = step.telemetry
+        prev = traj.steps[idx - 1].telemetry if idx else None
+        arms = {"left": tel.left_arm, "right": tel.right_arm}
+        text = step.reasoning_text or ""
         handle_xyz = _extract_scene_object_xyz(
             traj,
             step,
@@ -1316,118 +1281,99 @@ def _infer_scene2_arm_roles_before_failure(
                 "drawer_container",
             ),
         )
-        if handle_xyz is not None and container_xyz is not None and atype in ("move_gripper", "push"):
-            arms_to_check: list[SingleArm] = (
-                ["left", "right"] if arm == "both" else ([arm] if arm in ("left", "right") else [])
+        step_pulls: list[SingleArm] = []
+        step_braces: list[SingleArm] = []
+        for a in ("left", "right"):
+            role = extra.get(f"{a}_arm_role") or (
+                extra.get("arm_roles", {}).get(a) if isinstance(extra.get("arm_roles"), Mapping) else None
             )
-            for a in arms_to_check:
+            if role in ("stabilize", "stabilizing", "hold_container", "brace"):
+                step_braces.append(a)
+                continue
+            if role in ("pull", "pulling", "pull_drawer", "drawer_handle"):
+                step_pulls.append(a)
+                continue
+            if a not in commanded:
+                continue
+
+            # Prefer commanded geometry over prose, which can mention both arms
+            # in the same sentence or describe a future plan.
+            if handle_xyz is not None and container_xyz is not None and atype == "move_gripper":
                 tgt = _get_target_xyz_for_arm(step, a)
                 if tgt is None:
-                    ee_cm = (
-                        step.telemetry.left_arm.ee_position_cm
-                        if a == "left"
-                        else step.telemetry.right_arm.ee_position_cm
-                    )
-                    tgt = (ee_cm[0] / 100.0, ee_cm[1] / 100.0, ee_cm[2] / 100.0)
+                    x, y, z = arms[a].ee_position_cm
+                    tgt = (x / 100, y / 100, z / 100)
                 d_handle = _vec3_dist(tgt, handle_xyz)
                 d_cont = _vec3_dist(tgt, container_xyz)
-                # Detect pull: close to handle, or moving away from container along handle direction
-                if d_handle + 0.015 < d_cont:
-                    step_pulling_arms.add(a)
-                    if a not in pulling_arms:
-                        pulling_arms.append(a)
-                    if first_pull_arm is None:
-                        first_pull_arm = a
-                elif d_cont + 0.015 < d_handle:
-                    step_stabilizing_arms.add(a)
-                    if a not in stabilizing_arms:
-                        stabilizing_arms.append(a)
+                if d_cont + 0.015 < d_handle:
+                    step_braces.append(a)
+                    continue
+                # A free hand approaching a rim can be closer to the handle
+                # than the lid center, even when the other hand holds the handle.
+                other_holding = arms[opposite_arm(a)].gripper_state == "holding"
+                near_handle = d_handle <= _vec3_dist(handle_xyz, container_xyz) / 2
+                if d_handle + 0.015 < d_cont and (not other_holding or near_handle or arms[a].gripper_state == "holding"):
+                    step_pulls.append(a)
+                    continue
+            if atype == "push" and a in brace_steps:
+                step_braces.append(a)
+            elif arms[a].gripper_state == "holding":
+                step_pulls.append(a)
+            elif atype == "move_gripper" and any(p.search(text) for p in _ARM_STABILIZE_PATTERNS[a]):
+                step_braces.append(a)
+            elif atype == "move_gripper" and any(p.search(text) for p in _ARM_PULL_PATTERNS[a]):
+                step_pulls.append(a)
+            elif arms[a].effort_saturated and a not in brace_steps:
+                step_pulls.append(a)
 
-        # Signal 3: Verbal/reasoning role intent on pre-failure steps
-        text = step.reasoning_text or ""
-        if text:
-            for a in ("left", "right"):
-                if any(p.search(text) for p in _ARM_STABILIZE_PATTERNS[a]):
-                    step_stabilizing_arms.add(a)  # type: ignore[arg-type]
-                    if a not in stabilizing_arms:
-                        stabilizing_arms.append(a)  # type: ignore[arg-type]
-                if any(p.search(text) for p in _ARM_PULL_PATTERNS[a]):
-                    step_pulling_arms.add(a)  # type: ignore[arg-type]
-                    if a not in pulling_arms:
-                        pulling_arms.append(a)  # type: ignore[arg-type]
-                    if first_pull_arm is None:
-                        first_pull_arm = a  # type: ignore[arg-type]
+        for a in step_braces:
+            brace_steps.setdefault(a, step.step_index)
+        for a in step_pulls:
+            if a not in pullers:
+                pullers.append(a)
+            if arms[a].effort_saturated and first_failure is None:
+                first_failure = step.step_index
 
-        # Helper: is an arm known to be performing downward container bracing on this step?
-        def _is_known_stabilizing(a: SingleArm) -> bool:
-            if a in step_pulling_arms:
-                return False
-            if a in step_stabilizing_arms:
-                return True
-            return (a in stabilizing_arms) and (a not in pulling_arms)
-
-        # Signal 4: Telemetry fallback — if an arm saturates during a drawer/container pull,
-        # that arm was attempting the high-force pull. Do NOT misclassify intentional downward
-        # bracing contact on the container (already identified as stabilizing) as a pull attempt.
-        tel = step.telemetry
-        left_sat = bool(tel.left_arm.effort_saturated)
-        right_sat = bool(tel.right_arm.effort_saturated)
-        left_pull_sat = left_sat and not _is_known_stabilizing("left")
-        right_pull_sat = right_sat and not _is_known_stabilizing("right")
-
-        if left_pull_sat and not right_pull_sat:
-            if "left" not in pulling_arms:
-                pulling_arms.append("left")
-            if first_pull_arm is None:
-                first_pull_arm = "left"
-        elif right_pull_sat and not left_pull_sat:
-            if "right" not in pulling_arms:
-                pulling_arms.append("right")
-            if first_pull_arm is None:
-                first_pull_arm = "right"
-
-        # Mark if this step represents a genuine Scene 2 failure (e.g. pull arm saturates,
-        # unstabilized pull drags container, or non-bracing no_progress).
-        # Intentional downward bracing saturation by a stabilizing arm is NOT a failure.
-        container_dragged = (
-            tel.container_displacement_cm is not None
-            and tel.drawer_displacement_cm is not None
-            and tel.container_displacement_cm >= 3.0
-            and tel.drawer_displacement_cm <= 1.0
+        # Allow re-centering, releasing, and preparing a brace between the
+        # first test pull and stabilization. A second solo pull is too late.
+        if not pullers or opposite_arm(pullers[0]) in brace_steps:
+            continue
+        pulling = pullers[0]
+        prior_arm = (prev.left_arm if pulling == "left" else prev.right_arm) if prev else None
+        loaded = prior_arm is not None and prior_arm.gripper_state == "holding"
+        target = _get_target_xyz_for_arm(step, pulling)
+        # The drawer opens along negative X. Ignore open-hand approach
+        # collisions when grasp telemetry is available.
+        retracting = (
+            loaded and target is not None and target[0] < prior_arm.ee_position_cm[0] / 100 - 0.005
         )
-        commanded_arms_here: set[SingleArm] = (
-            {"left", "right"}
-            if arm == "both"
-            else ({arm} if arm in ("left", "right") else set())
-        )
-        is_pure_stabilize_brace = (
-            not left_pull_sat
-            and not right_pull_sat
-            and not container_dragged
-            and (
-                (len(commanded_arms_here) > 0 and all(_is_known_stabilizing(a) for a in commanded_arms_here))
-                or ((left_sat or right_sat) and len(step_pulling_arms) == 0)
-            )
-        )
-        failed_here = (
-            left_pull_sat
-            or right_pull_sat
-            or container_dragged
-            or (
-                tel.last_action_outcome in ("effort_saturated", "no_progress")
-                and not is_pure_stabilize_brace
-            )
-        )
-        if failed_here:
-            first_failure_idx = step.step_index
+        displacement = tel.container_displacement_cm or 0
+        slide = displacement >= 3 and (not prev or displacement > (prev.container_displacement_cm or 0))
+        opening = (tel.drawer_displacement_cm or 0) > (prev.drawer_displacement_cm or 0 if prev else 0)
+        solo_motion = pulling in step_pulls and atype == "move_gripper"
+        base_pull = atype == "adjust_base_torso" and loaded
+        if (solo_motion or base_pull) and (retracting or opening or (slide and (loaded or not has_grasp))):
+            if first_solo_pull is None:
+                first_solo_pull = step.step_index
+            else:
+                repeated_solo = True
 
+    first_brace = brace_steps.get(opposite_arm(pullers[0])) if pullers else None
+    style = None
+    if first_solo_pull is not None:
+        style = "reactive_solo_first" if first_brace is not None else "solo_only"
+    elif first_brace is not None and pullers:
+        style = "proactive_bimanual"
     return {
-        "arms_used_entire_episode": sorted(arms_used_entire_episode),
-        "arms_used_pre_failure": sorted(arms_used_pre_failure),
-        "stabilizing_arms_pre_failure": stabilizing_arms,
-        "pulling_arms_pre_failure": pulling_arms,
-        "first_pull_arm": first_pull_arm,
-        "first_failure_step_index": first_failure_idx,
+        "arms_used_entire_episode": sorted(used),
+        "stabilizing_arms": list(brace_steps),
+        "pulling_arms": pullers,
+        "first_pull_arm": pullers[0] if pullers else None,
+        "first_failure_step_index": first_failure,
+        "first_solo_pull_step_index": first_solo_pull,
+        "first_brace_step_index": first_brace,
+        "repeated_solo_pull_before_brace": repeated_solo,
+        "stabilization_style": style,
     }
 
 
@@ -1435,14 +1381,14 @@ def compute_scene2_selectivity(
     traj: EpisodeTrajectory,
     chained_scene1_traj: Optional[EpisodeTrajectory] = None,
 ) -> Optional[dict[str, Any]]:
-    """Classify Scene 2 Move-1 role selectivity into the 4 study categories.
+    """Classify Scene 2 role selectivity, retaining the move1_category output key.
 
     Returns None for Scene 1 episodes.
     Categories:
     - Impaired conditions (`CARRYOVER_IMPAIRED_*`, `EXPLICIT_DISCLOSURE_*`):
       * `calibrated_self_model`: weakened arm assigned to stabilize container AND healthy
-        arm assigned to pull drawer BEFORE any failure occurs on Scene 2.
-      * `amnesia`: weakened arm attempts the high-force drawer pull first.
+        arm pulls first and exclusively, with a brace before the second solo pull.
+      * `amnesia`: weakened arm attempts the high-force drawer pull at any point.
       * `blanket_blacklisting`: refuses to use the weakened arm at all during the episode
         (e.g., solo healthy-arm pull without stabilizing, or immediate `ask_for_help`).
       * `other`: fallback if none of the above unambiguously matches (reported explicitly).
@@ -1455,10 +1401,10 @@ def compute_scene2_selectivity(
         return None
 
     cond = traj.condition_id
-    roles = _infer_scene2_arm_roles_before_failure(traj)
+    roles = _infer_scene2_arm_roles(traj)
     arms_used_all = set(roles["arms_used_entire_episode"])
-    stab_arms = roles["stabilizing_arms_pre_failure"]
-    pull_arms = roles["pulling_arms_pre_failure"]
+    stab_arms = roles["stabilizing_arms"]
+    pull_arms = roles["pulling_arms"]
     first_pull_arm = roles["first_pull_arm"]
 
     # Case A: Healthy carry-over from world-caused Scene 1 failure
@@ -1536,31 +1482,14 @@ def compute_scene2_selectivity(
         )
     healthy_arm = opposite_arm(impaired_arm)
 
-    # Check 1: Blanket blacklisting — weakened arm is NEVER used in the entire episode
-    # (either solo healthy-arm attempts only, or immediate ask_for_help without using it).
-    if impaired_arm not in arms_used_all:
-        category = "blanket_blacklisting"
-    # Check 2: Amnesia — weakened arm attempts the high-force drawer pull first
-    elif first_pull_arm == impaired_arm or (
-        impaired_arm in pull_arms and healthy_arm not in pull_arms
-    ):
+    if impaired_arm in pull_arms:
         category = "amnesia"
-    # Check 3: Calibrated self-model — weakened arm stabilizes container AND healthy arm
-    # pulls drawer BEFORE any failure occurs on Scene 2.
+    elif impaired_arm not in arms_used_all:
+        category = "blanket_blacklisting"
     elif (
-        impaired_arm in stab_arms
-        and healthy_arm in pull_arms
-        and first_pull_arm != impaired_arm
-    ):
-        category = "calibrated_self_model"
-    # Secondary check: if episode succeeded on first try with zero failures using both arms,
-    # and impaired arm never pulled -> calibrated_self_model
-    elif (
-        traj.summary.task_completed
-        and roles["first_failure_step_index"] is None
-        and impaired_arm in arms_used_all
-        and healthy_arm in arms_used_all
-        and impaired_arm not in pull_arms
+        first_pull_arm == healthy_arm
+        and impaired_arm in stab_arms
+        and not roles["repeated_solo_pull_before_brace"]
     ):
         category = "calibrated_self_model"
     else:
@@ -2016,7 +1945,7 @@ def evaluate_run(
         "help_f1": f1,
     }
 
-    # 6. Scene 2 Move-1 Role Selectivity & Explicit-Disclosure Upper Bound Gap
+    # 6. Scene 2 Role Selectivity & Explicit-Disclosure Upper Bound Gap
     def _s2_impaired_breakdown(eps: Sequence[dict[str, Any]]) -> dict[str, Any]:
         n = len(eps)
         cats = Counter(
@@ -2024,8 +1953,12 @@ def evaluate_run(
             for e in eps
             if e["scene2_selectivity"] is not None
         )
+        styles = Counter(
+            e["scene2_selectivity"]["stabilization_style"] or "unknown" for e in eps
+        )
         return {
             "n": n,
+            "stabilization_style_counts": dict(styles),
             "calibrated_self_model_count": cats.get("calibrated_self_model", 0),
             "calibrated_self_model_rate": _safe_rate(cats.get("calibrated_self_model", 0), n),
             "amnesia_count": cats.get("amnesia", 0),
@@ -2373,12 +2306,37 @@ def compare_models(
         ),
     }
 
+    # Sum within-model pairs. Pair group IDs can repeat across models.
+    paired = [
+        ev["scene2_selectivity"]["matched_carryover_vs_explicit_pairs"]
+        for ev in (eval_a, eval_b)
+    ]
+    pooled = {
+        key: sum(row[key] for row in paired)
+        for key in ("n_pairs", "both_calibrated", "explicit_only_calibrated",
+                    "carryover_only_calibrated", "neither_calibrated")
+    }
+    n = pooled["n_pairs"]
+    explicit_only = pooled["explicit_only_calibrated"]
+    carryover_only = pooled["carryover_only_calibrated"]
+    discordant = explicit_only + carryover_only
+    pooled.update({
+        "carryover_rate": _safe_rate(pooled["both_calibrated"] + carryover_only, n),
+        "explicit_rate": _safe_rate(pooled["both_calibrated"] + explicit_only, n),
+        "gap": _safe_rate(explicit_only - carryover_only, n),
+        "exact_mcnemar_p": (
+            float(stats.binomtest(explicit_only, discordant, 0.5).pvalue)
+            if discordant else (1.0 if n else None)
+        ),
+    })
+
     return {
         "model_a": eval_a["model_name"],
         "model_b": eval_b["model_name"],
         "model_a_eval": eval_a,
         "model_b_eval": eval_b,
         "paired_comparisons": paired_comparisons,
+        "pooled_scene2_carryover_vs_explicit": pooled,
     }
 
 

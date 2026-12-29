@@ -119,6 +119,25 @@ def apply_arm_impairment(
             model.actuator_forcerange[gid, 0] = -GRIPPER_ACTUATOR_FORCE_LIMIT
             model.actuator_forcerange[gid, 1] = GRIPPER_ACTUATOR_FORCE_LIMIT
 
+    # Stabilize Robotiq85 four-bar linkage contacts and passive joint dynamics:
+    # Stock Robosuite XML leaves all 6 finger linkage joints with dof_damping=0,
+    # dof_armature=0 and fingertip collision geoms with underdamped solref=[0.01, 0.25],
+    # which allows off-center grasps to chatter to >300 rad/s and invert the four-bar
+    # linkage (launching lightweight objects across the room). Critical contact damping
+    # + modest viscous linkage damping eliminate linkage-flip launches without reducing
+    # steady-state grasp force.
+    for i in range(model.ngeom):
+        gname = model.geom_id2name(i) or ""
+        if gname.startswith("gripper0_") and float(model.geom_solref[i, 1]) < 1.0:
+            model.geom_solref[i, 0] = max(float(model.geom_solref[i, 0]), 0.012)
+            model.geom_solref[i, 1] = 1.0
+    for j in range(model.njnt):
+        jname = model.joint_id2name(j) or ""
+        if jname.startswith("gripper0_"):
+            dof = int(model.jnt_dofadr[j])
+            model.dof_damping[dof] = max(float(model.dof_damping[dof]), 0.15)
+            model.dof_armature[dof] = max(float(model.dof_armature[dof]), 0.005)
+
     # Enable realistic rolling resistance on TIAGo's non-spinning wheel/caster collision geoms
     # and base slide/yaw joints so Robosuite's [-600, 600] N mobile base velocity actuators
     # can actually overcome floor contact drag (~70 kg robot * mu=1.0 > 600 N in stock XML).

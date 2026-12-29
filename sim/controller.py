@@ -544,16 +544,50 @@ class TiagoBasicControllerExecutor:
                     self._set_finger_force_limit(env, a, GRIPPER_ACTUATOR_FORCE_LIMIT)
             return report
 
+        # Two-stage soft close: relieve stored OSC tension on the closing arm(s) ONLY
+        # (never disturbing an uncommanded arm's brace), settle contact gently at 6.0 N
+        # so off-center closure on lightweight objects never melon-seeds/launches them,
+        # then ramp up to full GRIPPER_ACTUATOR_FORCE_LIMIT for firm steady-state grip.
+        soft_substeps = max(1, self.grip_substeps // 2)
+        firm_substeps = max(1, self.grip_substeps - soft_substeps)
         for a in arms_cmd:
+            self.arm_target_pos[a] = self.get_ee_pos(env, a)
+            self._set_finger_force_limit(env, a, 6.0)
             self.gripper_cmd[a] = target_val
+        try:
+            rep_soft = self._run_tracking_loop(
+                env,
+                commanded_arms=(),
+                max_substeps=soft_substeps,
+                held_check_fn=held_check_fn,
+                check_early_stop=False,
+                max_step_m=self.max_pos_delta_per_step_m,
+            )
+            for a in arms_cmd:
+                self._set_finger_force_limit(env, a, GRIPPER_ACTUATOR_FORCE_LIMIT)
+            rep_firm = self._run_tracking_loop(
+                env,
+                commanded_arms=(),
+                max_substeps=firm_substeps,
+                held_check_fn=held_check_fn,
+                check_early_stop=False,
+                max_step_m=self.max_pos_delta_per_step_m,
+            )
+        finally:
+            for a in arms_cmd:
+                self._set_finger_force_limit(env, a, GRIPPER_ACTUATOR_FORCE_LIMIT)
 
-        return self._run_tracking_loop(
-            env,
-            commanded_arms=(),
-            max_substeps=self.grip_substeps,
-            held_check_fn=held_check_fn,
-            check_early_stop=False,
-            max_step_m=self.max_pos_delta_per_step_m,
+        return ExecutionReport(
+            saturated={
+                a: bool(rep_soft.saturated[a] or rep_firm.saturated[a])
+                for a in ("left", "right")
+            },
+            slip={
+                a: bool(rep_soft.slip[a] or rep_firm.slip[a])
+                for a in ("left", "right")
+            },
+            reached=dict(rep_firm.reached),
+            substeps_executed=rep_soft.substeps_executed + rep_firm.substeps_executed,
         )
 
     def _exec_push(self, env, action: PushAction, held_check_fn=None) -> ExecutionReport:
