@@ -542,10 +542,10 @@ def test_gpt_astra_adapter_stub_raises_and_mocked_caller_works() -> None:
     s1_spec = next(s for s in manifest if s.condition_id == ConditionId.WORLD_HEAVY)
     s2_spec = next(s for s in manifest if s.chained_from_episode_id == s1_spec.episode_id)
 
-    # Default un-wired adapter raises clear NotImplementedError pointing to HANDOFF.md
+    # Default un-wired adapter raises clear NotImplementedError pointing to README.md
     stub_adapter = GPTAstraAdapter()
     stub_adapter.start_session(build_system_prompt(s1_spec), s1_spec)
-    with pytest.raises(NotImplementedError, match="HANDOFF.md"):
+    with pytest.raises(NotImplementedError, match="README.md"):
         stub_adapter.act(_make_observation(s1_spec), step_index=1)
 
     # With injected api_caller, verify full payload, parsing, carry-over, and serialization

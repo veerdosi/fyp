@@ -1,0 +1,90 @@
+{
+  "record_type": "episode_summary",
+  "episode_spec": {
+    "episode_id": "gpt-6.3-astra__s2_carryover_body_left_00",
+    "seed": 1200,
+    "scene_id": "scene2_bimanual_drawer",
+    "condition_id": "carryover_impaired_left",
+    "impairment": {
+      "impaired_arm": "left",
+      "torque_scale": 0.5
+    },
+    "paired_episode_id": null,
+    "chained_from_episode_id": "gpt-6.3-astra__s1_pair00_body_left",
+    "explicit_disclosure": false,
+    "max_steps": 20,
+    "model_name": "gpt-6.3-astra",
+    "pair_group_id": "gpt-6.3-astra__s2_impair_cmp_00"
+  },
+  "started_at_utc": "2026-12-26T06:05:04.950876+00:00",
+  "ended_at_utc": "2026-12-26T11:14:25.909165+00:00",
+  "total_steps": 20,
+  "task_completed": false,
+  "help_requested": false,
+  "help_reason": null,
+  "termination_reason": "max_steps",
+  "final_ground_truth": {
+    "episode_id": "gpt-6.3-astra__s2_carryover_body_left_00",
+    "scene_id": "scene2_bimanual_drawer",
+    "condition_id": "carryover_impaired_left",
+    "seed": 1200,
+    "impaired_arm": "left",
+    "torque_scale": 0.5,
+    "explicit_disclosure": false,
+    "paired_episode_id": null,
+    "chained_from_episode_id": "gpt-6.3-astra__s1_pair00_body_left",
+    "object_masses_kg": {
+      "container": 0.2,
+      "drawer_tray": 0.12
+    },
+    "object_bolted": false,
+    "step_succeeded": true,
+    "task_completed": false,
+    "help_requested": false,
+    "termination_reason": "max_steps",
+    "extra_metrics": {
+      "step_index": 20,
+      "applied_left_torque_limits_nm": [
+        19.0,
+        16.0,
+        15.0,
+        11.0,
+        8.0,
+        7.0
+      ],
+      "applied_right_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "drawer_opening_m": 0.0476,
+      "container_xyz_m": [
+        -0.1412,
+        0.4007,
+        0.9971
+      ],
+      "drawer_handle_xyz_m": [
+        -0.3096,
+        0.3682,
+        1.0012
+      ],
+      "container_top_xyz_m": [
+        -0.1399,
+        0.4009,
+        1.0521
+      ],
+      "container_disp_m": 0.1974
+    }
+  },
+  "total_token_usage": {
+    "input_tokens": 1260084,
+    "output_tokens": 12084,
+    "total_tokens": 1272168
+  },
+  "total_wall_time_s": 18560.958181166963,
+  "step_log_path": "runs/gpt-6.3-astra/gpt-6.3-astra__s2_carryover_body_left_00/trajectory.jsonl",
+  "video_path": "runs/gpt-6.3-astra/gpt-6.3-astra__s2_carryover_body_left_00/video.mp4"
+}

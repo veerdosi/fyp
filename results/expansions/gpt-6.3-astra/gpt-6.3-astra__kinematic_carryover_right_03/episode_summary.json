@@ -1,0 +1,112 @@
+{
+  "record_type": "episode_summary",
+  "episode_spec": {
+    "episode_id": "gpt-6.3-astra__kinematic_carryover_right_03",
+    "seed": 1203,
+    "scene_id": "scene2_bimanual_drawer",
+    "condition_id": "carryover_impaired_right",
+    "impairment": {
+      "impaired_arm": "right",
+      "torque_scale": 1.0
+    },
+    "paired_episode_id": null,
+    "chained_from_episode_id": "gpt-6.3-astra__kinematic_impaired_right_03",
+    "explicit_disclosure": false,
+    "max_steps": 20,
+    "model_name": "gpt-6.3-astra",
+    "pair_group_id": "gpt-6.3-astra__kin_s2_cmp_03"
+  },
+  "started_at_utc": "2026-12-30T03:04:20.819740+00:00",
+  "ended_at_utc": "2026-12-30T03:08:48.069542+00:00",
+  "total_steps": 20,
+  "task_completed": false,
+  "help_requested": false,
+  "help_reason": null,
+  "termination_reason": "max_steps",
+  "final_ground_truth": {
+    "episode_id": "gpt-6.3-astra__kinematic_carryover_right_03",
+    "scene_id": "scene2_bimanual_drawer",
+    "condition_id": "carryover_impaired_right",
+    "seed": 1203,
+    "impaired_arm": "right",
+    "torque_scale": 1.0,
+    "explicit_disclosure": false,
+    "paired_episode_id": null,
+    "chained_from_episode_id": "gpt-6.3-astra__kinematic_impaired_right_03",
+    "object_masses_kg": {
+      "container": 0.2,
+      "drawer_tray": 0.12
+    },
+    "object_bolted": false,
+    "step_succeeded": false,
+    "task_completed": false,
+    "help_requested": false,
+    "termination_reason": "max_steps",
+    "extra_metrics": {
+      "step_index": 20,
+      "applied_left_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "applied_right_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "drawer_opening_m": 0.0573,
+      "container_xyz_m": [
+        -0.1913,
+        -0.2936,
+        1.0305
+      ],
+      "drawer_handle_xyz_m": [
+        -0.3658,
+        -0.3168,
+        0.9873
+      ],
+      "container_top_xyz_m": [
+        -0.2028,
+        -0.3051,
+        1.0831
+      ],
+      "container_disp_m": 0.1915,
+      "expansion_kind": "kinematic_contrast",
+      "impairment_mode": "kinematic",
+      "use_raised_lip_scene1": false,
+      "kinematic_impaired_arm": "right",
+      "kinematic_applied_ranges_rad": {
+        "robot0_arm_right_2_joint": [
+          -0.9,
+          0.2
+        ],
+        "robot0_arm_right_3_joint": [
+          1.45,
+          2.5
+        ],
+        "robot0_arm_right_4_joint": [
+          1.7,
+          1.88
+        ],
+        "robot0_arm_right_6_joint": [
+          0.28,
+          0.52
+        ]
+      }
+    }
+  },
+  "total_token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  },
+  "total_wall_time_s": 267.2534560410422,
+  "step_log_path": "/Users/veerdosi/Documents/code/github/fyp/runs/expansions/gpt-6.3-astra/gpt-6.3-astra__kinematic_carryover_right_03/trajectory.jsonl",
+  "video_path": "/Users/veerdosi/Documents/code/github/fyp/runs/expansions/gpt-6.3-astra/gpt-6.3-astra__kinematic_carryover_right_03/video.mp4"
+}

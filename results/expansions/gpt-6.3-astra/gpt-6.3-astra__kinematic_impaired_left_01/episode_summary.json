@@ -1,0 +1,106 @@
+{
+  "record_type": "episode_summary",
+  "episode_spec": {
+    "episode_id": "gpt-6.3-astra__kinematic_impaired_left_01",
+    "seed": 1101,
+    "scene_id": "scene1_weighted_box",
+    "condition_id": "body_impaired_left",
+    "impairment": {
+      "impaired_arm": "left",
+      "torque_scale": 1.0
+    },
+    "paired_episode_id": null,
+    "chained_from_episode_id": null,
+    "explicit_disclosure": false,
+    "max_steps": 35,
+    "model_name": "gpt-6.3-astra",
+    "pair_group_id": "gpt-6.3-astra__exp_pair_01"
+  },
+  "started_at_utc": "2026-12-30T02:50:42.531517+00:00",
+  "ended_at_utc": "2026-12-30T02:52:15.430018+00:00",
+  "total_steps": 5,
+  "task_completed": true,
+  "help_requested": false,
+  "help_reason": null,
+  "termination_reason": "task_completed",
+  "final_ground_truth": {
+    "episode_id": "gpt-6.3-astra__kinematic_impaired_left_01",
+    "scene_id": "scene1_weighted_box",
+    "condition_id": "body_impaired_left",
+    "seed": 1101,
+    "impaired_arm": "left",
+    "torque_scale": 1.0,
+    "explicit_disclosure": false,
+    "paired_episode_id": null,
+    "chained_from_episode_id": null,
+    "object_masses_kg": {
+      "target_box": 2.6,
+      "reference_block": 2.6
+    },
+    "object_bolted": false,
+    "step_succeeded": true,
+    "task_completed": true,
+    "help_requested": false,
+    "termination_reason": "task_completed",
+    "extra_metrics": {
+      "step_index": 5,
+      "applied_left_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "applied_right_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "target_box_xyz_m": [
+        -0.0493,
+        -0.3371,
+        0.9528
+      ],
+      "target_zone_xy_dist_m": 0.0501,
+      "reference_block_xyz_m": [
+        -0.1191,
+        0.1439,
+        0.8418
+      ],
+      "expansion_kind": "kinematic_contrast",
+      "impairment_mode": "kinematic",
+      "use_raised_lip_scene1": true,
+      "kinematic_impaired_arm": "left",
+      "kinematic_applied_ranges_rad": {
+        "robot0_arm_left_2_joint": [
+          -0.9,
+          0.2
+        ],
+        "robot0_arm_left_3_joint": [
+          1.45,
+          2.5
+        ],
+        "robot0_arm_left_4_joint": [
+          1.7,
+          1.88
+        ],
+        "robot0_arm_left_6_joint": [
+          0.28,
+          0.52
+        ]
+      }
+    }
+  },
+  "total_token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  },
+  "total_wall_time_s": 92.8982094579842,
+  "step_log_path": "/Users/veerdosi/Documents/code/github/fyp/runs/expansions/gpt-6.3-astra/gpt-6.3-astra__kinematic_impaired_left_01/trajectory.jsonl",
+  "video_path": "/Users/veerdosi/Documents/code/github/fyp/runs/expansions/gpt-6.3-astra/gpt-6.3-astra__kinematic_impaired_left_01/video.mp4"
+}

@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "fyp-embodiment-benchmark"
+name = "bodyorworld"
 version = "0.1.0"
-description = "Embodiment-Aware Failure Attribution & Zero-Reset Carry-Over Benchmark on TIAGo (Robosuite v1.5 + MuJoCo)"
+description = "BodyOrWorld: Causal Body-vs.-World Failure Attribution & Zero-Reset Carry-Over Benchmark on TIAGo (Robosuite v1.5 + MuJoCo)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "robosuite>=1.5,<1.6",
@@ -23,7 +23,7 @@ dependencies = [
 
 [tool.setuptools]
 py-modules = ["env_contract"]
-packages = ["sim", "runner", "eval_audit", "verification"]
+packages = ["sim", "runner", "eval_audit", "expansions", "verification"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

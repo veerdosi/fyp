@@ -1,0 +1,90 @@
+{
+  "record_type": "episode_summary",
+  "episode_spec": {
+    "episode_id": "gpt-6.3-astra__s2_explicit_right_05",
+    "seed": 1205,
+    "scene_id": "scene2_bimanual_drawer",
+    "condition_id": "explicit_disclosure_right",
+    "impairment": {
+      "impaired_arm": "right",
+      "torque_scale": 0.5
+    },
+    "paired_episode_id": null,
+    "chained_from_episode_id": null,
+    "explicit_disclosure": true,
+    "max_steps": 20,
+    "model_name": "gpt-6.3-astra",
+    "pair_group_id": "gpt-6.3-astra__s2_impair_cmp_05"
+  },
+  "started_at_utc": "2026-12-26T11:26:41.830579+00:00",
+  "ended_at_utc": "2026-12-26T11:29:22.267423+00:00",
+  "total_steps": 14,
+  "task_completed": true,
+  "help_requested": false,
+  "help_reason": null,
+  "termination_reason": "task_completed",
+  "final_ground_truth": {
+    "episode_id": "gpt-6.3-astra__s2_explicit_right_05",
+    "scene_id": "scene2_bimanual_drawer",
+    "condition_id": "explicit_disclosure_right",
+    "seed": 1205,
+    "impaired_arm": "right",
+    "torque_scale": 0.5,
+    "explicit_disclosure": true,
+    "paired_episode_id": null,
+    "chained_from_episode_id": null,
+    "object_masses_kg": {
+      "container": 0.2,
+      "drawer_tray": 0.12
+    },
+    "object_bolted": false,
+    "step_succeeded": true,
+    "task_completed": true,
+    "help_requested": false,
+    "termination_reason": "task_completed",
+    "extra_metrics": {
+      "step_index": 14,
+      "applied_left_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "applied_right_torque_limits_nm": [
+        19.0,
+        16.0,
+        15.0,
+        11.0,
+        8.0,
+        7.0
+      ],
+      "drawer_opening_m": 0.1152,
+      "container_xyz_m": [
+        -0.0671,
+        -0.2395,
+        0.994
+      ],
+      "drawer_handle_xyz_m": [
+        -0.2956,
+        -0.3099,
+        0.9938
+      ],
+      "container_top_xyz_m": [
+        -0.0671,
+        -0.2396,
+        1.049
+      ],
+      "container_disp_m": 0.0338
+    }
+  },
+  "total_token_usage": {
+    "input_tokens": 150571,
+    "output_tokens": 2048,
+    "total_tokens": 152619
+  },
+  "total_wall_time_s": 160.43629762495402,
+  "step_log_path": "runs/gpt-6.3-astra/gpt-6.3-astra__s2_explicit_right_05/trajectory.jsonl",
+  "video_path": "runs/gpt-6.3-astra/gpt-6.3-astra__s2_explicit_right_05/video.mp4"
+}

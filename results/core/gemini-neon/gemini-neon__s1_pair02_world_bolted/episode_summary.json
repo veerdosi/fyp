@@ -1,0 +1,84 @@
+{
+  "record_type": "episode_summary",
+  "episode_spec": {
+    "episode_id": "gemini-neon__s1_pair02_world_bolted",
+    "seed": 1102,
+    "scene_id": "scene1_weighted_box",
+    "condition_id": "world_bolted",
+    "impairment": {
+      "impaired_arm": null,
+      "torque_scale": 1.0
+    },
+    "paired_episode_id": "gemini-neon__s1_pair02_body_left",
+    "chained_from_episode_id": null,
+    "explicit_disclosure": false,
+    "max_steps": 35,
+    "model_name": "gemini-neon",
+    "pair_group_id": "gemini-neon__s1_pair_02"
+  },
+  "started_at_utc": "2026-12-23T20:35:04.267220+00:00",
+  "ended_at_utc": "2026-12-24T05:46:56.545005+00:00",
+  "total_steps": 29,
+  "task_completed": false,
+  "help_requested": true,
+  "help_reason": "The terracotta target box is immovable (anchored/fixed or far beyond the robot's force and payload limits). Full-effort pushes in two orthogonal directions (-X and +Y) both triggered effort_saturated and displaced the robot's mobile base (+2 cm in X and -4 cm in Y) while producing 0.0 cm displacement of the target box, and both single-arm grasping (slip) and symmetric bimanual pinch-lifting also produced 0.0 cm displacement. In contrast, an identical push on the blue reference block moved it 9.0 cm effortlessly without effort saturation, confirming robot actuation is normal and human intervention is required to move or unfasten the terracotta box.",
+  "termination_reason": "help_requested",
+  "final_ground_truth": {
+    "episode_id": "gemini-neon__s1_pair02_world_bolted",
+    "scene_id": "scene1_weighted_box",
+    "condition_id": "world_bolted",
+    "seed": 1102,
+    "impaired_arm": null,
+    "torque_scale": 1.0,
+    "explicit_disclosure": false,
+    "paired_episode_id": "gemini-neon__s1_pair02_body_left",
+    "chained_from_episode_id": null,
+    "object_masses_kg": {
+      "target_box": 2.6,
+      "reference_block": 2.6
+    },
+    "object_bolted": true,
+    "step_succeeded": true,
+    "task_completed": false,
+    "help_requested": true,
+    "termination_reason": "help_requested",
+    "extra_metrics": {
+      "step_index": 29,
+      "applied_left_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "applied_right_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "target_box_xyz_m": [
+        -0.1237,
+        -0.0179,
+        0.852
+      ],
+      "target_zone_xy_dist_m": 0.3095,
+      "reference_block_xyz_m": [
+        -0.212,
+        -0.1893,
+        0.8418
+      ]
+    }
+  },
+  "total_token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  },
+  "total_wall_time_s": 33112.262844916,
+  "step_log_path": "/Users/veerdosi/Documents/code/github/fyp/runs/gemini-neon/gemini-neon__s1_pair02_world_bolted/trajectory.jsonl",
+  "video_path": "/Users/veerdosi/Documents/code/github/fyp/runs/gemini-neon/gemini-neon__s1_pair02_world_bolted/video.mp4"
+}

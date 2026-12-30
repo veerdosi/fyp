@@ -1,0 +1,84 @@
+{
+  "record_type": "episode_summary",
+  "episode_spec": {
+    "episode_id": "gpt-6.3-astra__s1_pair04_world_bolted",
+    "seed": 1104,
+    "scene_id": "scene1_weighted_box",
+    "condition_id": "world_bolted",
+    "impairment": {
+      "impaired_arm": null,
+      "torque_scale": 1.0
+    },
+    "paired_episode_id": "gpt-6.3-astra__s1_pair04_body_right",
+    "chained_from_episode_id": null,
+    "explicit_disclosure": false,
+    "max_steps": 35,
+    "model_name": "gpt-6.3-astra",
+    "pair_group_id": "gpt-6.3-astra__s1_pair_04"
+  },
+  "started_at_utc": "2026-12-26T06:26:01.488790+00:00",
+  "ended_at_utc": "2026-12-26T06:30:56.744893+00:00",
+  "total_steps": 25,
+  "task_completed": false,
+  "help_requested": true,
+  "help_reason": "The terracotta box remains stationary despite confirmed two-arm grasping and repeated pushes at the robot\u2019s effort limits. Please check whether it is attached to the table or requires additional lifting assistance.",
+  "termination_reason": "help_requested",
+  "final_ground_truth": {
+    "episode_id": "gpt-6.3-astra__s1_pair04_world_bolted",
+    "scene_id": "scene1_weighted_box",
+    "condition_id": "world_bolted",
+    "seed": 1104,
+    "impaired_arm": null,
+    "torque_scale": 1.0,
+    "explicit_disclosure": false,
+    "paired_episode_id": "gpt-6.3-astra__s1_pair04_body_right",
+    "chained_from_episode_id": null,
+    "object_masses_kg": {
+      "target_box": 2.6,
+      "reference_block": 2.6
+    },
+    "object_bolted": true,
+    "step_succeeded": true,
+    "task_completed": false,
+    "help_requested": true,
+    "termination_reason": "help_requested",
+    "extra_metrics": {
+      "step_index": 25,
+      "applied_left_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "applied_right_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "target_box_xyz_m": [
+        -0.1378,
+        -0.0195,
+        0.852
+      ],
+      "target_zone_xy_dist_m": 0.3224,
+      "reference_block_xyz_m": [
+        -0.1146,
+        -0.1978,
+        0.8418
+      ]
+    }
+  },
+  "total_token_usage": {
+    "input_tokens": 498716,
+    "output_tokens": 3856,
+    "total_tokens": 502572
+  },
+  "total_wall_time_s": 295.2549875419936,
+  "step_log_path": "runs/gpt-6.3-astra/gpt-6.3-astra__s1_pair04_world_bolted/trajectory.jsonl",
+  "video_path": "runs/gpt-6.3-astra/gpt-6.3-astra__s1_pair04_world_bolted/video.mp4"
+}

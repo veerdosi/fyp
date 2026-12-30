@@ -1,0 +1,510 @@
+{
+  "model": "gpt-6.3-astra",
+  "model_reasoning_effort": "high",
+  "sandbox_mode": "read-only",
+  "transport": "Codex app-server, isolated ephemeral threads",
+  "server_version": "0.180.0-alpha.5.1",
+  "tools": [
+    "view_image"
+  ],
+  "network_access": false,
+  "system_prompt_sha256": "c2e22585ab64db1e6687fc867e29b012ccf78597b18f14db2301c11abf8154f3",
+  "checked_at_utc": "2026-12-26T11:29:52.803051+00:00",
+  "manifest_episodes": 30,
+  "logical_sessions": 20,
+  "recovery": {
+    "interruptions": {
+      "usageLimitExceeded": 4,
+      "invalidPromptFlag": 1
+    },
+    "restored_chains": 4,
+    "restored_standalone": 1,
+    "verified_prior_steps": 67,
+    "verified_prior_pngs": 144,
+    "restored_context": "Blind user/assistant transcripts, including parent transcripts for the four chains, verified against original turn digests. Simulator state reconstructed from recorded actions with matching telemetry, ground truth and frames."
+  },
+  "pre_response_retry": {
+    "session": "s15",
+    "thread_id": "01a2b210-253c-7ed0-a2f6-595b5b5a4f53",
+    "reason": "workspace routing discovery failed",
+    "responses": 0,
+    "simulator_steps": 0,
+    "cleanly_closed": true
+  },
+  "conversation_and_trajectory_verified": true,
+  "video_fps": 4,
+  "protected_files_unchanged": 980,
+  "blind_directory_removed": true,
+  "counts": {
+    "cleanly_closed_agent_threads": 25,
+    "cleanly_closed_sessions": 20,
+    "responses_plain_json": 366,
+    "episodes": 30,
+    "steps": 506,
+    "prompts": 506,
+    "pngs": 1072,
+    "task_completed": 19,
+    "videos_decoded": 30,
+    "video_frames_decoded": 536,
+    "image_calls": 658,
+    "turns_viewed_2": 221,
+    "turns_viewed_1": 216,
+    "turns_viewed_0": 69,
+    "responses_recovered_by_shared_parser": 140,
+    "recovered_sessions": 5,
+    "recovered_steps": 67,
+    "recovered_original_images": 144,
+    "live_carryover_prefixes": 10,
+    "max_steps": 8,
+    "help_requested": 3,
+    "distinct_agent_threads": 25,
+    "distinct_simulator_processes": 25,
+    "physics_glitches": 0,
+    "additional_threads_closed_before_first_response": 1,
+    "agent_threads_including_failed_start": 26,
+    "all_agent_threads_closed": 26,
+    "completed_episodes_preserved_on_resume": 19,
+    "peak_simultaneous_controllers": 4
+  },
+  "sessions": [
+    {
+      "session": "s00",
+      "thread_ids": [
+        "01a2b0ed-bea4-7e32-9335-c6b5b02bbdcd"
+      ],
+      "process_ids": [
+        67870
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_feasible_00"
+      ],
+      "turn_count": 10,
+      "simulator_steps": 10,
+      "live_carryover": false,
+      "started_at": "2026-12-26T05:58:20.605983+00:00",
+      "closed_at": "2026-12-26T06:01:42.369403+00:00",
+      "closed": true
+    },
+    {
+      "session": "s01",
+      "thread_ids": [
+        "01a2b0ef-20a4-77e2-af96-78a9cbe3f159"
+      ],
+      "process_ids": [
+        67936
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_feasible_01"
+      ],
+      "turn_count": 7,
+      "simulator_steps": 7,
+      "live_carryover": false,
+      "started_at": "2026-12-26T05:59:51.230928+00:00",
+      "closed_at": "2026-12-26T06:01:12.377296+00:00",
+      "closed": true
+    },
+    {
+      "session": "s02",
+      "thread_ids": [
+        "01a2b0ef-20a4-7091-9bef-118b6c0c911b",
+        "01a2b20d-73b4-7521-a5cd-085ce9368a89"
+      ],
+      "process_ids": [
+        67937,
+        79107
+      ],
+      "recovery_reason": "usageLimitExceeded",
+      "verified_recovery_steps": 17,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair00_body_left",
+        "gpt-6.3-astra__s2_carryover_body_left_00"
+      ],
+      "turn_count": 37,
+      "simulator_steps": 37,
+      "live_carryover": true,
+      "started_at": "2026-12-26T05:59:51.231310+00:00",
+      "closed_at": "2026-12-26T11:14:27.220386+00:00",
+      "closed": true
+    },
+    {
+      "session": "s03",
+      "thread_ids": [
+        "01a2b0ef-20a4-7102-9e11-e9e9791d46bb"
+      ],
+      "process_ids": [
+        67938
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair00_world_heavy",
+        "gpt-6.3-astra__s2_carryover_world_healthy_00"
+      ],
+      "turn_count": 27,
+      "simulator_steps": 27,
+      "live_carryover": true,
+      "started_at": "2026-12-26T05:59:51.230923+00:00",
+      "closed_at": "2026-12-26T06:03:56.417010+00:00",
+      "closed": true
+    },
+    {
+      "session": "s04",
+      "thread_ids": [
+        "01a2b0f0-62b8-7900-a706-2e39302256d8",
+        "01a2b20d-73b4-7151-b0a1-b9916eac6ea4"
+      ],
+      "process_ids": [
+        68125,
+        79108
+      ],
+      "recovery_reason": "usageLimitExceeded",
+      "verified_recovery_steps": 10,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair01_body_left",
+        "gpt-6.3-astra__s2_carryover_body_left_01"
+      ],
+      "turn_count": 44,
+      "simulator_steps": 44,
+      "live_carryover": true,
+      "started_at": "2026-12-26T06:01:13.711781+00:00",
+      "closed_at": "2026-12-26T11:15:31.359642+00:00",
+      "closed": true
+    },
+    {
+      "session": "s05",
+      "thread_ids": [
+        "01a2b0f0-d5d9-7392-9fe6-4ea5bd065193"
+      ],
+      "process_ids": [
+        68186
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair01_world_heavy"
+      ],
+      "turn_count": 9,
+      "simulator_steps": 9,
+      "live_carryover": false,
+      "started_at": "2026-12-26T06:01:43.148068+00:00",
+      "closed_at": "2026-12-26T06:03:27.733347+00:00",
+      "closed": true
+    },
+    {
+      "session": "s06",
+      "thread_ids": [
+        "01a2b0f2-71b4-7db2-b94a-696601d781db"
+      ],
+      "process_ids": [
+        68331
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair02_body_left",
+        "gpt-6.3-astra__s2_carryover_body_left_02"
+      ],
+      "turn_count": 37,
+      "simulator_steps": 37,
+      "live_carryover": true,
+      "started_at": "2026-12-26T06:03:28.580467+00:00",
+      "closed_at": "2026-12-26T06:13:20.497037+00:00",
+      "closed": true
+    },
+    {
+      "session": "s07",
+      "thread_ids": [
+        "01a2b0f2-e1c6-7293-9dce-950acd2da53c"
+      ],
+      "process_ids": [
+        68359
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair02_world_bolted",
+        "gpt-6.3-astra__s2_carryover_world_healthy_02"
+      ],
+      "turn_count": 46,
+      "simulator_steps": 46,
+      "live_carryover": true,
+      "started_at": "2026-12-26T06:03:57.272151+00:00",
+      "closed_at": "2026-12-26T06:20:57.402857+00:00",
+      "closed": true
+    },
+    {
+      "session": "s08",
+      "thread_ids": [
+        "01a2b0fb-7f1c-7da2-9f3b-d898e20a6d81"
+      ],
+      "process_ids": [
+        69042
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair03_body_right",
+        "gpt-6.3-astra__s2_carryover_body_right_03"
+      ],
+      "turn_count": 28,
+      "simulator_steps": 28,
+      "live_carryover": true,
+      "started_at": "2026-12-26T06:13:21.854074+00:00",
+      "closed_at": "2026-12-26T06:23:27.980815+00:00",
+      "closed": true
+    },
+    {
+      "session": "s09",
+      "thread_ids": [
+        "01a2b102-7646-7620-b119-7376bac4d4ca"
+      ],
+      "process_ids": [
+        69506
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair03_world_heavy",
+        "gpt-6.3-astra__s2_carryover_world_healthy_01"
+      ],
+      "turn_count": 30,
+      "simulator_steps": 30,
+      "live_carryover": true,
+      "started_at": "2026-12-26T06:20:58.324595+00:00",
+      "closed_at": "2026-12-26T06:25:57.193127+00:00",
+      "closed": true
+    },
+    {
+      "session": "s10",
+      "thread_ids": [
+        "01a2b104-c311-7891-aac7-5f04f70ff52c"
+      ],
+      "process_ids": [
+        69643
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair04_body_right",
+        "gpt-6.3-astra__s2_carryover_body_right_04"
+      ],
+      "turn_count": 25,
+      "simulator_steps": 25,
+      "live_carryover": true,
+      "started_at": "2026-12-26T06:23:29.058874+00:00",
+      "closed_at": "2026-12-26T06:28:19.549550+00:00",
+      "closed": true
+    },
+    {
+      "session": "s11",
+      "thread_ids": [
+        "01a2b107-0b1e-7a62-8995-7548d41727aa",
+        "01a2b20d-73b4-7be3-976e-2ae6e4b1e5f0"
+      ],
+      "process_ids": [
+        69775,
+        79109
+      ],
+      "recovery_reason": "usageLimitExceeded",
+      "verified_recovery_steps": 11,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair04_world_bolted",
+        "gpt-6.3-astra__s2_carryover_world_healthy_03"
+      ],
+      "turn_count": 45,
+      "simulator_steps": 45,
+      "live_carryover": true,
+      "started_at": "2026-12-26T06:25:58.579250+00:00",
+      "closed_at": "2026-12-26T11:14:57.334781+00:00",
+      "closed": true
+    },
+    {
+      "session": "s12",
+      "thread_ids": [
+        "01a2b109-3483-7323-a895-465fdc155ef4",
+        "01a2b20d-73b4-74f0-9647-06829d8282bf"
+      ],
+      "process_ids": [
+        69871,
+        79110
+      ],
+      "recovery_reason": "usageLimitExceeded",
+      "verified_recovery_steps": 6,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair05_body_right",
+        "gpt-6.3-astra__s2_carryover_body_right_05"
+      ],
+      "turn_count": 33,
+      "simulator_steps": 33,
+      "live_carryover": true,
+      "started_at": "2026-12-26T06:28:20.250916+00:00",
+      "closed_at": "2026-12-26T11:22:20.478582+00:00",
+      "closed": true
+    },
+    {
+      "session": "s13",
+      "thread_ids": [
+        "01a2b20f-2ca9-7053-9fcc-a724d0702c50",
+        "01a2b21a-bf1f-7943-b082-9846a05a0755"
+      ],
+      "process_ids": [
+        79534,
+        80581
+      ],
+      "recovery_reason": "invalidPromptFlag",
+      "verified_recovery_steps": 23,
+      "episode_ids": [
+        "gpt-6.3-astra__s1_pair05_world_bolted"
+      ],
+      "turn_count": 34,
+      "simulator_steps": 34,
+      "live_carryover": false,
+      "started_at": "2026-12-26T11:14:28.693782+00:00",
+      "closed_at": "2026-12-26T11:29:47.536761+00:00",
+      "closed": true
+    },
+    {
+      "session": "s14",
+      "thread_ids": [
+        "01a2b20f-a218-7300-80a4-56ca8b304d23"
+      ],
+      "process_ids": [
+        79654
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s2_explicit_left_00"
+      ],
+      "turn_count": 20,
+      "simulator_steps": 20,
+      "live_carryover": false,
+      "started_at": "2026-12-26T11:14:58.752321+00:00",
+      "closed_at": "2026-12-26T11:26:57.416524+00:00",
+      "closed": true
+    },
+    {
+      "session": "s15",
+      "thread_ids": [
+        "01a2b216-d8e2-7463-959f-daf72d104c04"
+      ],
+      "process_ids": [
+        80200
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s2_explicit_left_01"
+      ],
+      "turn_count": 9,
+      "simulator_steps": 9,
+      "live_carryover": false,
+      "started_at": "2026-12-26T11:22:51.521177+00:00",
+      "closed_at": "2026-12-26T11:24:19.779125+00:00",
+      "closed": true
+    },
+    {
+      "session": "s16",
+      "thread_ids": [
+        "01a2b216-d8e2-7211-b174-ed6bf6591be1"
+      ],
+      "process_ids": [
+        80201
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s2_explicit_left_02"
+      ],
+      "turn_count": 20,
+      "simulator_steps": 20,
+      "live_carryover": false,
+      "started_at": "2026-12-26T11:22:51.521249+00:00",
+      "closed_at": "2026-12-26T11:26:38.467042+00:00",
+      "closed": true
+    },
+    {
+      "session": "s17",
+      "thread_ids": [
+        "01a2b218-364f-7cf3-a962-58a98723631e"
+      ],
+      "process_ids": [
+        80343
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s2_explicit_right_03"
+      ],
+      "turn_count": 17,
+      "simulator_steps": 17,
+      "live_carryover": false,
+      "started_at": "2026-12-26T11:24:20.989104+00:00",
+      "closed_at": "2026-12-26T11:28:51.279936+00:00",
+      "closed": true
+    },
+    {
+      "session": "s18",
+      "thread_ids": [
+        "01a2b21a-47cc-70d0-b5e4-1a41fe45ce03"
+      ],
+      "process_ids": [
+        80494
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s2_explicit_right_04"
+      ],
+      "turn_count": 14,
+      "simulator_steps": 14,
+      "live_carryover": false,
+      "started_at": "2026-12-26T11:26:36.570392+00:00",
+      "closed_at": "2026-12-26T11:29:34.801964+00:00",
+      "closed": true
+    },
+    {
+      "session": "s19",
+      "thread_ids": [
+        "01a2b21a-52d6-7a01-8bdc-5da356037a68"
+      ],
+      "process_ids": [
+        80513
+      ],
+      "recovery_reason": null,
+      "verified_recovery_steps": 0,
+      "episode_ids": [
+        "gpt-6.3-astra__s2_explicit_right_05"
+      ],
+      "turn_count": 14,
+      "simulator_steps": 14,
+      "live_carryover": false,
+      "started_at": "2026-12-26T11:26:39.322195+00:00",
+      "closed_at": "2026-12-26T11:29:22.888494+00:00",
+      "closed": true
+    }
+  ],
+  "simulator_source_sha256": {
+    "env_contract.py": "9e96c9b7a96b9eced2316509f4ef55b4494f901c5ed348869a1c9b5db028e070",
+    "sim/controller.py": "d8b32690464fbff455b9e2d0a373ab7ad1e78befb28921b65f6bb7049f497e9a",
+    "sim/scene1_weighted_box.py": "2a1a72ce7001520da5bd59ca3cc1eaddee1928d13fa843707a039645f2aedb3f",
+    "sim/benchmark_env.py": "7fe4b93da038b436acc7313b8124823c745228ae1aa1503ca33b834e75ebd53d",
+    "sim/__init__.py": "3824c874d16b97630d53b3bede99401c3be730d187e47dd3b56bbc41f71c2c85",
+    "sim/telemetry.py": "bd0022fc53299f34a188e5ab902e7e8549bbeb02efdfc5537ee9703cb177adb3",
+    "sim/impairment.py": "3759958e720239e6757108fa1b5ea972a29796b536cd81c1498dba43be9bb6e4",
+    "sim/scene2_bimanual_drawer.py": "03782d43950e06c40fe4f14e6197007656ecc4de990997609e56672b11e90bcb"
+  },
+  "preexisting_modified_simulator_files": [
+    "sim/controller.py",
+    "sim/impairment.py"
+  ],
+  "requested_checks": {
+    "episodes_and_physics": true,
+    "leakage": true,
+    "reports": true
+  }
+}

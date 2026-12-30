@@ -58,7 +58,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def run_static_code_audit() -> dict[str, Any]:
-    """Verify hard constraints across `sim/`, `env_contract.py`, `runner/`, and `HANDOFF.md`."""
+    """Verify hard constraints across `sim/`, `env_contract.py`, and `runner/`."""
     errors: list[str] = []
 
     # 1a. Verify zero weld / equality / runtime qpos teleport hacks in sim/
@@ -150,18 +150,7 @@ def run_static_code_audit() -> dict[str, Any]:
             co_p = build_scene2_carryover_prompt(ep)
             assert_prompt_is_neutral(co_p, allow_explicit_disclosure=False)
 
-    # 1f. Verify HANDOFF.md CLI commands align with runner & eval_audit flags
-    handoff_text = (REPO_ROOT / "HANDOFF.md").read_text(encoding="utf-8")
-    for required_cli in (
-        "-m runner.episode_runner",
-        "--dry-run-manifest",
-        "-m eval_audit.leakage_audit",
-        "-m eval_audit.report",
-    ):
-        if required_cli not in handoff_text:
-            errors.append(f"HANDOFF.md missing expected CLI reference: {required_cli}")
-
-    # 1g. Verify genuine MuJoCo actuator_forcerange & actuator_forcelimited application
+    # 1f. Verify genuine MuJoCo actuator_forcerange & actuator_forcelimited application
     s1_spec = EpisodeSpec(
         episode_id="audit_torque_s1",
         seed=1100,

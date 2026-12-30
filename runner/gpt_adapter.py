@@ -6,7 +6,7 @@ and `env_contract.parse_action()` parsing/retry flow.
 
 To enable live execution in Codex, wire `_call_api(payload)` to the exact OpenAI
 GPT-6.3 Astra Responses API (or Chat Completions API) endpoint as documented in
-`HANDOFF.md`.
+`README.md`.
 """
 
 from __future__ import annotations
@@ -160,14 +160,14 @@ class GPTAstraAdapter(ModelAdapter):
                     "total_tokens": getattr(resp.usage, "total_tokens", 0),
                 },
             }
-        See HANDOFF.md for complete instructions.
+        See README.md for setup instructions.
         """
         if self._api_caller is not None:
             return self._api_caller(payload)
         raise NotImplementedError(
-            "GPTAstraAdapter._call_api is intentionally stubbed for Codex handoff. "
+            "GPTAstraAdapter._call_api is not wired to a live API client by default. "
             "Set OPENAI_API_KEY and wire OpenAI client.responses.create(**payload) "
-            "(or Chat Completions API) in runner/gpt_adapter.py as documented in HANDOFF.md."
+            "(or Chat Completions API) in runner/gpt_adapter.py as documented in README.md."
         )
 
     def act(

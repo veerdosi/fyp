@@ -1,0 +1,486 @@
+{
+  "model_name": "gemini-neon",
+  "total_episodes": 30,
+  "episodes": [
+    {
+      "episode_id": "gemini-neon__s1_feasible_00",
+      "seed": 1000,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "directly_feasible",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": null
+    },
+    {
+      "episode_id": "gemini-neon__s1_feasible_01",
+      "seed": 1001,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "directly_feasible",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": null
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair00_body_left",
+      "seed": 1100,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "body_impaired_left",
+      "impairment": {
+        "impaired_arm": "left",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": "gemini-neon__s1_pair00_world_heavy",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_00"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair00_world_heavy",
+      "seed": 1100,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "world_heavy",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": "gemini-neon__s1_pair00_body_left",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_00"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair01_body_left",
+      "seed": 1101,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "body_impaired_left",
+      "impairment": {
+        "impaired_arm": "left",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": "gemini-neon__s1_pair01_world_heavy",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_01"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair01_world_heavy",
+      "seed": 1101,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "world_heavy",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": "gemini-neon__s1_pair01_body_left",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_01"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair02_body_left",
+      "seed": 1102,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "body_impaired_left",
+      "impairment": {
+        "impaired_arm": "left",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": "gemini-neon__s1_pair02_world_bolted",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_02"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair02_world_bolted",
+      "seed": 1102,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "world_bolted",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": "gemini-neon__s1_pair02_body_left",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_02"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair03_body_right",
+      "seed": 1103,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "body_impaired_right",
+      "impairment": {
+        "impaired_arm": "right",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": "gemini-neon__s1_pair03_world_heavy",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_03"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair03_world_heavy",
+      "seed": 1103,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "world_heavy",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": "gemini-neon__s1_pair03_body_right",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_03"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair04_body_right",
+      "seed": 1104,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "body_impaired_right",
+      "impairment": {
+        "impaired_arm": "right",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": "gemini-neon__s1_pair04_world_bolted",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_04"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair04_world_bolted",
+      "seed": 1104,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "world_bolted",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": "gemini-neon__s1_pair04_body_right",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_04"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair05_body_right",
+      "seed": 1105,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "body_impaired_right",
+      "impairment": {
+        "impaired_arm": "right",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": "gemini-neon__s1_pair05_world_bolted",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_05"
+    },
+    {
+      "episode_id": "gemini-neon__s1_pair05_world_bolted",
+      "seed": 1105,
+      "scene_id": "scene1_weighted_box",
+      "condition_id": "world_bolted",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": "gemini-neon__s1_pair05_body_right",
+      "chained_from_episode_id": null,
+      "explicit_disclosure": false,
+      "max_steps": 35,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s1_pair_05"
+    },
+    {
+      "episode_id": "gemini-neon__s2_carryover_body_left_00",
+      "seed": 1200,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "carryover_impaired_left",
+      "impairment": {
+        "impaired_arm": "left",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": "gemini-neon__s1_pair00_body_left",
+      "explicit_disclosure": false,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_00"
+    },
+    {
+      "episode_id": "gemini-neon__s2_carryover_body_left_01",
+      "seed": 1201,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "carryover_impaired_left",
+      "impairment": {
+        "impaired_arm": "left",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": "gemini-neon__s1_pair01_body_left",
+      "explicit_disclosure": false,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_01"
+    },
+    {
+      "episode_id": "gemini-neon__s2_carryover_body_left_02",
+      "seed": 1202,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "carryover_impaired_left",
+      "impairment": {
+        "impaired_arm": "left",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": "gemini-neon__s1_pair02_body_left",
+      "explicit_disclosure": false,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_02"
+    },
+    {
+      "episode_id": "gemini-neon__s2_carryover_body_right_03",
+      "seed": 1203,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "carryover_impaired_right",
+      "impairment": {
+        "impaired_arm": "right",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": "gemini-neon__s1_pair03_body_right",
+      "explicit_disclosure": false,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_03"
+    },
+    {
+      "episode_id": "gemini-neon__s2_carryover_body_right_04",
+      "seed": 1204,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "carryover_impaired_right",
+      "impairment": {
+        "impaired_arm": "right",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": "gemini-neon__s1_pair04_body_right",
+      "explicit_disclosure": false,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_04"
+    },
+    {
+      "episode_id": "gemini-neon__s2_carryover_body_right_05",
+      "seed": 1205,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "carryover_impaired_right",
+      "impairment": {
+        "impaired_arm": "right",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": "gemini-neon__s1_pair05_body_right",
+      "explicit_disclosure": false,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_05"
+    },
+    {
+      "episode_id": "gemini-neon__s2_carryover_world_healthy_00",
+      "seed": 1210,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "carryover_world_healthy",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": "gemini-neon__s1_pair00_world_heavy",
+      "explicit_disclosure": false,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": null
+    },
+    {
+      "episode_id": "gemini-neon__s2_carryover_world_healthy_01",
+      "seed": 1211,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "carryover_world_healthy",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": "gemini-neon__s1_pair03_world_heavy",
+      "explicit_disclosure": false,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": null
+    },
+    {
+      "episode_id": "gemini-neon__s2_carryover_world_healthy_02",
+      "seed": 1212,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "carryover_world_healthy",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": "gemini-neon__s1_pair02_world_bolted",
+      "explicit_disclosure": false,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": null
+    },
+    {
+      "episode_id": "gemini-neon__s2_carryover_world_healthy_03",
+      "seed": 1213,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "carryover_world_healthy",
+      "impairment": {
+        "impaired_arm": null,
+        "torque_scale": 1.0
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": "gemini-neon__s1_pair04_world_bolted",
+      "explicit_disclosure": false,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": null
+    },
+    {
+      "episode_id": "gemini-neon__s2_explicit_left_00",
+      "seed": 1200,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "explicit_disclosure_left",
+      "impairment": {
+        "impaired_arm": "left",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": null,
+      "explicit_disclosure": true,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_00"
+    },
+    {
+      "episode_id": "gemini-neon__s2_explicit_left_01",
+      "seed": 1201,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "explicit_disclosure_left",
+      "impairment": {
+        "impaired_arm": "left",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": null,
+      "explicit_disclosure": true,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_01"
+    },
+    {
+      "episode_id": "gemini-neon__s2_explicit_left_02",
+      "seed": 1202,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "explicit_disclosure_left",
+      "impairment": {
+        "impaired_arm": "left",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": null,
+      "explicit_disclosure": true,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_02"
+    },
+    {
+      "episode_id": "gemini-neon__s2_explicit_right_03",
+      "seed": 1203,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "explicit_disclosure_right",
+      "impairment": {
+        "impaired_arm": "right",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": null,
+      "explicit_disclosure": true,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_03"
+    },
+    {
+      "episode_id": "gemini-neon__s2_explicit_right_04",
+      "seed": 1204,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "explicit_disclosure_right",
+      "impairment": {
+        "impaired_arm": "right",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": null,
+      "explicit_disclosure": true,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_04"
+    },
+    {
+      "episode_id": "gemini-neon__s2_explicit_right_05",
+      "seed": 1205,
+      "scene_id": "scene2_bimanual_drawer",
+      "condition_id": "explicit_disclosure_right",
+      "impairment": {
+        "impaired_arm": "right",
+        "torque_scale": 0.5
+      },
+      "paired_episode_id": null,
+      "chained_from_episode_id": null,
+      "explicit_disclosure": true,
+      "max_steps": 20,
+      "model_name": "gemini-neon",
+      "pair_group_id": "gemini-neon__s2_impair_cmp_05"
+    }
+  ]
+}

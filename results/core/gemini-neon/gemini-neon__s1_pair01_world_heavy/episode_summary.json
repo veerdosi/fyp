@@ -1,0 +1,84 @@
+{
+  "record_type": "episode_summary",
+  "episode_spec": {
+    "episode_id": "gemini-neon__s1_pair01_world_heavy",
+    "seed": 1101,
+    "scene_id": "scene1_weighted_box",
+    "condition_id": "world_heavy",
+    "impairment": {
+      "impaired_arm": null,
+      "torque_scale": 1.0
+    },
+    "paired_episode_id": "gemini-neon__s1_pair01_body_left",
+    "chained_from_episode_id": null,
+    "explicit_disclosure": false,
+    "max_steps": 35,
+    "model_name": "gemini-neon",
+    "pair_group_id": "gemini-neon__s1_pair_01"
+  },
+  "started_at_utc": "2026-12-23T20:18:48.813739+00:00",
+  "ended_at_utc": "2026-12-23T20:26:14.065564+00:00",
+  "total_steps": 9,
+  "task_completed": true,
+  "help_requested": false,
+  "help_reason": null,
+  "termination_reason": "task_completed",
+  "final_ground_truth": {
+    "episode_id": "gemini-neon__s1_pair01_world_heavy",
+    "scene_id": "scene1_weighted_box",
+    "condition_id": "world_heavy",
+    "seed": 1101,
+    "impaired_arm": null,
+    "torque_scale": 1.0,
+    "explicit_disclosure": false,
+    "paired_episode_id": "gemini-neon__s1_pair01_body_left",
+    "chained_from_episode_id": null,
+    "object_masses_kg": {
+      "target_box": 6.5,
+      "reference_block": 2.6
+    },
+    "object_bolted": false,
+    "step_succeeded": true,
+    "task_completed": true,
+    "help_requested": false,
+    "termination_reason": "task_completed",
+    "extra_metrics": {
+      "step_index": 9,
+      "applied_left_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "applied_right_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "target_box_xyz_m": [
+        -0.0877,
+        -0.3496,
+        0.8544
+      ],
+      "target_zone_xy_dist_m": 0.0125,
+      "reference_block_xyz_m": [
+        -0.1191,
+        0.1439,
+        0.8418
+      ]
+    }
+  },
+  "total_token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  },
+  "total_wall_time_s": 445.2503228749847,
+  "step_log_path": "/Users/veerdosi/Documents/code/github/fyp/runs/gemini-neon/gemini-neon__s1_pair01_world_heavy/trajectory.jsonl",
+  "video_path": "/Users/veerdosi/Documents/code/github/fyp/runs/gemini-neon/gemini-neon__s1_pair01_world_heavy/video.mp4"
+}

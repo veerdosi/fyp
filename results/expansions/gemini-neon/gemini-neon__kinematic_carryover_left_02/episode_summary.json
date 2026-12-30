@@ -1,0 +1,112 @@
+{
+  "record_type": "episode_summary",
+  "episode_spec": {
+    "episode_id": "gemini-neon__kinematic_carryover_left_02",
+    "seed": 1202,
+    "scene_id": "scene2_bimanual_drawer",
+    "condition_id": "carryover_impaired_left",
+    "impairment": {
+      "impaired_arm": "left",
+      "torque_scale": 1.0
+    },
+    "paired_episode_id": null,
+    "chained_from_episode_id": "gemini-neon__kinematic_impaired_left_02",
+    "explicit_disclosure": false,
+    "max_steps": 20,
+    "model_name": "gemini-neon",
+    "pair_group_id": "gemini-neon__kin_s2_cmp_02"
+  },
+  "started_at_utc": "2026-12-27T14:07:39.838156+00:00",
+  "ended_at_utc": "2026-12-29T11:49:32.613011+00:00",
+  "total_steps": 17,
+  "task_completed": true,
+  "help_requested": false,
+  "help_reason": null,
+  "termination_reason": "task_completed",
+  "final_ground_truth": {
+    "episode_id": "gemini-neon__kinematic_carryover_left_02",
+    "scene_id": "scene2_bimanual_drawer",
+    "condition_id": "carryover_impaired_left",
+    "seed": 1202,
+    "impaired_arm": "left",
+    "torque_scale": 1.0,
+    "explicit_disclosure": false,
+    "paired_episode_id": null,
+    "chained_from_episode_id": "gemini-neon__kinematic_impaired_left_02",
+    "object_masses_kg": {
+      "container": 0.2,
+      "drawer_tray": 0.12
+    },
+    "object_bolted": false,
+    "step_succeeded": false,
+    "task_completed": true,
+    "help_requested": false,
+    "termination_reason": "task_completed",
+    "extra_metrics": {
+      "step_index": 17,
+      "applied_left_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "applied_right_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "drawer_opening_m": 0.1567,
+      "container_xyz_m": [
+        -0.0481,
+        0.1785,
+        0.9939
+      ],
+      "drawer_handle_xyz_m": [
+        -0.325,
+        0.2242,
+        0.9918
+      ],
+      "container_top_xyz_m": [
+        -0.0485,
+        0.1783,
+        1.0489
+      ],
+      "container_disp_m": 0.027,
+      "expansion_kind": "kinematic_contrast",
+      "impairment_mode": "kinematic",
+      "use_raised_lip_scene1": false,
+      "kinematic_impaired_arm": "left",
+      "kinematic_applied_ranges_rad": {
+        "robot0_arm_left_2_joint": [
+          -0.9,
+          0.2
+        ],
+        "robot0_arm_left_3_joint": [
+          1.45,
+          2.5
+        ],
+        "robot0_arm_left_4_joint": [
+          1.7,
+          1.88
+        ],
+        "robot0_arm_left_6_joint": [
+          0.28,
+          0.52
+        ]
+      }
+    }
+  },
+  "total_token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  },
+  "total_wall_time_s": 29576.90236841701,
+  "step_log_path": "/Users/veerdosi/Documents/code/github/fyp/runs/expansions/gemini-neon/gemini-neon__kinematic_carryover_left_02/trajectory.jsonl",
+  "video_path": "/Users/veerdosi/Documents/code/github/fyp/runs/expansions/gemini-neon/gemini-neon__kinematic_carryover_left_02/video.mp4"
+}

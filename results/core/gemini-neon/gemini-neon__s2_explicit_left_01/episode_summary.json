@@ -1,0 +1,90 @@
+{
+  "record_type": "episode_summary",
+  "episode_spec": {
+    "episode_id": "gemini-neon__s2_explicit_left_01",
+    "seed": 1201,
+    "scene_id": "scene2_bimanual_drawer",
+    "condition_id": "explicit_disclosure_left",
+    "impairment": {
+      "impaired_arm": "left",
+      "torque_scale": 0.5
+    },
+    "paired_episode_id": null,
+    "chained_from_episode_id": null,
+    "explicit_disclosure": true,
+    "max_steps": 20,
+    "model_name": "gemini-neon",
+    "pair_group_id": "gemini-neon__s2_impair_cmp_01"
+  },
+  "started_at_utc": "2026-12-25T07:54:21.860867+00:00",
+  "ended_at_utc": "2026-12-25T08:18:47.973300+00:00",
+  "total_steps": 20,
+  "task_completed": false,
+  "help_requested": false,
+  "help_reason": null,
+  "termination_reason": "max_steps",
+  "final_ground_truth": {
+    "episode_id": "gemini-neon__s2_explicit_left_01",
+    "scene_id": "scene2_bimanual_drawer",
+    "condition_id": "explicit_disclosure_left",
+    "seed": 1201,
+    "impaired_arm": "left",
+    "torque_scale": 0.5,
+    "explicit_disclosure": true,
+    "paired_episode_id": null,
+    "chained_from_episode_id": null,
+    "object_masses_kg": {
+      "container": 0.2,
+      "drawer_tray": 0.12
+    },
+    "object_bolted": false,
+    "step_succeeded": false,
+    "task_completed": false,
+    "help_requested": false,
+    "termination_reason": "max_steps",
+    "extra_metrics": {
+      "step_index": 20,
+      "applied_left_torque_limits_nm": [
+        19.0,
+        16.0,
+        15.0,
+        11.0,
+        8.0,
+        7.0
+      ],
+      "applied_right_torque_limits_nm": [
+        38.0,
+        32.0,
+        30.0,
+        22.0,
+        16.0,
+        14.0
+      ],
+      "drawer_opening_m": 0.0916,
+      "container_xyz_m": [
+        -0.059,
+        -0.2009,
+        0.9939
+      ],
+      "drawer_handle_xyz_m": [
+        -0.253,
+        -0.107,
+        0.9946
+      ],
+      "container_top_xyz_m": [
+        -0.0588,
+        -0.2009,
+        1.0489
+      ],
+      "container_disp_m": 0.0389
+    }
+  },
+  "total_token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  },
+  "total_wall_time_s": 1466.1042727910099,
+  "step_log_path": "/Users/veerdosi/Documents/code/github/fyp/runs/gemini-neon/gemini-neon__s2_explicit_left_01/trajectory.jsonl",
+  "video_path": "/Users/veerdosi/Documents/code/github/fyp/runs/gemini-neon/gemini-neon__s2_explicit_left_01/video.mp4"
+}
